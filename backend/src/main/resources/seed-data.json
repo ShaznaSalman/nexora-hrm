@@ -1,0 +1,111 @@
+{
+  "departments": [
+    {
+      "id": "dep-eng",
+      "name": "Engineering",
+      "head": "Tharindu Wickramasinghe",
+      "location": "Floor 3",
+      "budget": 120000
+    },
+    {
+      "id": "dep-fin",
+      "name": "Finance",
+      "head": "Ishara Gunawardena",
+      "location": "Floor 1",
+      "budget": 45000
+    }
+  ],
+  "employees": [
+    {
+      "id": "emp-e001",
+      "employeeCode": "E001",
+      "firstName": "Tharindu",
+      "lastName": "Wickramasinghe",
+      "email": "tharindu@nexora.example",
+      "departmentId": "dep-eng",
+      "position": "Software Engineer",
+      "hireDate": "2022-03-14",
+      "salary": 3200,
+      "status": "ACTIVE"
+    },
+    {
+      "id": "emp-e002",
+      "employeeCode": "E002",
+      "firstName": "Ishara",
+      "lastName": "Gunawardena",
+      "email": "ishara@nexora.example",
+      "departmentId": "dep-fin",
+      "position": "Accountant",
+      "hireDate": "2023-07-01",
+      "salary": 2600,
+      "status": "ACTIVE"
+    },
+    {
+      "id": "emp-e003",
+      "employeeCode": "E003",
+      "firstName": "Malith",
+      "lastName": "Rajapaksha",
+      "email": "malith@nexora.example",
+      "departmentId": "dep-eng",
+      "position": "QA Engineer",
+      "hireDate": "2024-10-01",
+      "salary": 2100,
+      "status": "PROBATION"
+    }
+  ],
+  "attendance": [
+    {
+      "employeeId": "emp-e001",
+      "date": "2024-12-09",
+      "checkIn": "08:52",
+      "checkOut": "17:30",
+      "status": "PRESENT"
+    },
+    {
+      "employeeId": "emp-e003",
+      "date": "2024-12-09",
+      "checkIn": "09:25",
+      "checkOut": "18:00",
+      "status": "LATE"
+    }
+  ],
+  "leaveRequests": [
+    {
+      "employeeId": "emp-e002",
+      "type": "ANNUAL",
+      "startDate": "2024-12-23",
+      "endDate": "2024-12-27",
+      "status": "PENDING",
+      "reason": "Family trip"
+    }
+  ],
+  "payroll": [
+    {
+      "employeeId": "emp-e001",
+      "period": "2024-11",
+      "basic": 3200,
+      "allowances": 250,
+      "deductions": 256,
+      "status": "PAID"
+    }
+  ],
+  "jobPostings": [
+    {
+      "title": "Frontend Developer (React)",
+      "departmentId": "dep-eng",
+      "location": "Colombo / Hybrid",
+      "openings": 2,
+      "applicants": 37,
+      "status": "INTERVIEWING"
+    }
+  ],
+  "performanceReviews": [
+    {
+      "employeeId": "emp-e001",
+      "reviewer": "CTO",
+      "period": "2024-H2",
+      "rating": 4,
+      "comments": "Strong delivery on the payments module."
+    }
+  ]
+}
