@@ -13,3 +13,14 @@ public class Attendance extends BaseEntity {
     /** Display name of the linked employee, filled in by the service. */
     private String employeeName;
 
+    @NotBlank(message = "Date is required")
+    @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}", message = "must be yyyy-MM-dd")
+    private String date;
+
+    private String checkIn;
+
+    private String checkOut;
+
+    @Pattern(regexp = "PRESENT|LATE|ABSENT|REMOTE")
+    private String status;
+}
