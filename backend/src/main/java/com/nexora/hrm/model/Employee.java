@@ -21,3 +21,18 @@ public class Employee extends BaseEntity {
     @Email
     private String email;
 
+    private String departmentId;
+    /** Display name of the linked department, filled in by the service. */
+    private String departmentName;
+
+    private String position;
+
+    @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}", message = "must be yyyy-MM-dd")
+    private String hireDate;
+
+    @PositiveOrZero
+    private Double salary;
+
+    @Pattern(regexp = "ACTIVE|ON_LEAVE|PROBATION|TERMINATED")
+    private String status;
+}
