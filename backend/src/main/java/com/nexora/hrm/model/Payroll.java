@@ -14,3 +14,21 @@ public class Payroll extends BaseEntity {
     /** Display name of the linked employee, filled in by the service. */
     private String employeeName;
 
+    @NotBlank(message = "Period (YYYY-MM) is required")
+    @Pattern(regexp = "\\d{4}-\\d{2}", message = "invalid format")
+    private String period;
+
+    @PositiveOrZero
+    private Double basic;
+
+    @PositiveOrZero
+    private Double allowances;
+
+    @PositiveOrZero
+    private Double deductions;
+
+    private Double netPay;
+
+    @Pattern(regexp = "DRAFT|PROCESSED|PAID")
+    private String status;
+}
