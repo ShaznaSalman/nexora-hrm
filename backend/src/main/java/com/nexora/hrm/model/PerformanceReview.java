@@ -14,3 +14,13 @@ public class PerformanceReview extends BaseEntity {
     /** Display name of the linked employee, filled in by the service. */
     private String employeeName;
 
+    private String reviewer;
+
+    private String period;
+
+    @Min(1)
+    @Max(5)
+    private Integer rating;
+
+    private String comments;
+}
