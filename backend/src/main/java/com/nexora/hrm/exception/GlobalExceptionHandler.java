@@ -52,3 +52,17 @@ public class GlobalExceptionHandler {
         return body(HttpStatus.BAD_REQUEST, "Validation failed", errors);
     }
 
+    @ExceptionHandler(DataStoreException.class)
+    public ResponseEntity<Map<String, Object>> dataStore(DataStoreException ex) {
+        return body(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), null);
+    }
+
+    private ResponseEntity<Map<String, Object>> body(HttpStatus status, String message, Object errors) {
+        Map<String, Object> b = new LinkedHashMap<>();
+        b.put("timestamp", Instant.now().toString());
+        b.put("status", status.value());
+        b.put("message", message);
+        if (errors != null) b.put("errors", errors);
+        return ResponseEntity.status(status).body(b);
+    }
+}
