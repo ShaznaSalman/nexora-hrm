@@ -24,3 +24,22 @@ public class TokenAuthFilter extends OncePerRequestFilter {
         this.tokens = tokens;
     }
 
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        String header = request.getHeader("Authorization");
+        Optional<AuthUser> user = header != null && header.startsWith("Bearer ") ? tokens.verify(header.substring(7)) : Optional.empty();
+        if (user.isPresent()) {
+            AuthUser u = user.get();
+            if (u.mustChangePassword() && !request.getRequestURI().startsWith("/api/auth/")) {
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                response.setContentType("application/json");
+                response.getWriter().write("{\"status\":403,\"message\":\"Please change your password first\"}");
+                return;
+            }
+            var auth = new UsernamePasswordAuthenticationToken(u, null, List.of(new SimpleGrantedAuthority("ROLE_" + u.role())));
+            SecurityContextHolder.getContext().setAuthentication(auth);
+        }
+        chain.doFilter(request, response);
+    }
+}
