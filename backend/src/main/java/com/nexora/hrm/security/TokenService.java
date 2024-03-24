@@ -26,3 +26,19 @@ public class TokenService {
     private final byte[] secret;
     private final long ttlSeconds;
 
+    public TokenService(@Value("${app.auth.secret:}") String secret,
+                        @Value("${app.auth.require-secret:true}") boolean requireSecret,
+                        @Value("${app.auth.token-ttl-hours:12}") long ttlHours) {
+        if (secret == null || secret.isBlank()) {
+            if (requireSecret) throw new IllegalStateException("Set AUTH_SECRET (at least 32 random characters) before starting in production");
+            byte[] random = new byte[32];
+            new SecureRandom().nextBytes(random);
+            this.secret = random;
+            log.warn("AUTH_SECRET not set: using a random signing key, so everyone is signed out when the server restarts.");
+        } else {
+            if (secret.length() < 32) throw new IllegalStateException("AUTH_SECRET must be at least 32 characters");
+            this.secret = secret.getBytes(StandardCharsets.UTF_8);
+        }
+        this.ttlSeconds = ttlHours * 3600;
+    }
+
