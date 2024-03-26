@@ -42,3 +42,18 @@ public class TokenService {
         this.ttlSeconds = ttlHours * 3600;
     }
 
+    public String issue(AuthUser user) {
+        try {
+            Map<String, Object> claims = Map.of(
+                    "sub", user.username(),
+                    "name", user.fullName() == null ? "" : user.fullName(),
+                    "role", user.role(),
+                    "mcp", user.mustChangePassword(),
+                    "exp", Instant.now().getEpochSecond() + ttlSeconds);
+            String payload = ENC.encodeToString(mapper.writeValueAsBytes(claims));
+            return payload + "." + ENC.encodeToString(sign(payload));
+        } catch (Exception e) {
+            throw new IllegalStateException("Could not issue token", e);
+        }
+    }
+
