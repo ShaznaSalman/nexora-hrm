@@ -57,3 +57,25 @@ public class TokenService {
         }
     }
 
+    public Optional<AuthUser> verify(String token) {
+        try {
+            int dot = token.indexOf('.');
+            if (dot < 1) return Optional.empty();
+            String payload = token.substring(0, dot);
+            byte[] signature = DEC.decode(token.substring(dot + 1));
+            if (!MessageDigest.isEqual(signature, sign(payload))) return Optional.empty();
+            Map<?, ?> claims = mapper.readValue(DEC.decode(payload), Map.class);
+            if (((Number) claims.get("exp")).longValue() < Instant.now().getEpochSecond()) return Optional.empty();
+            return Optional.of(new AuthUser((String) claims.get("sub"), (String) claims.get("name"),
+                    (String) claims.get("role"), Boolean.TRUE.equals(claims.get("mcp"))));
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
+    private byte[] sign(String payload) throws Exception {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(secret, "HmacSHA256"));
+        return mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
+    }
+}
