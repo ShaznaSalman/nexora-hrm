@@ -63,3 +63,21 @@ public class UserService {
         return toAuthUser(user.get());
     }
 
+    public AuthUser changePassword(String username, String currentPassword, String newPassword) {
+        Map<String, Object> doc = findByUsername(normalize(username)).orElseThrow(() -> new UnauthorizedException("Unknown user"));
+        if (currentPassword == null || !encoder.matches(currentPassword, (String) doc.get("passwordHash"))) {
+            throw new BadRequestException("Current password is wrong");
+        }
+        checkStrength(newPassword);
+        if (newPassword.equals(currentPassword)) throw new BadRequestException("Choose a password different from the current one");
+        doc.put("passwordHash", encoder.encode(newPassword));
+        doc.put("mustChangePassword", false);
+        String id = (String) doc.get("id");
+        store.inTransaction(() -> {
+            store.save(COLLECTION, id, doc);
+            audit.record("PASSWORD", COLLECTION, id, "Password changed");
+            return null;
+        });
+        return toAuthUser(doc);
+    }
+
