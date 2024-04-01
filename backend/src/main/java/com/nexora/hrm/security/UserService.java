@@ -81,3 +81,13 @@ public class UserService {
         return toAuthUser(doc);
     }
 
+    public PageResponse<UserView> list(String q, int page, int size) {
+        String query = q == null ? "" : q.toLowerCase(Locale.ROOT);
+        List<UserView> all = store.findAll(COLLECTION).stream()
+                .map(UserService::toView)
+                .filter(u -> query.isBlank() || (u.username() + " " + u.fullName() + " " + u.role()).toLowerCase(Locale.ROOT).contains(query))
+                .sorted(Comparator.comparing(UserView::username))
+                .toList();
+        return PageResponse.of(all, page, size);
+    }
+
