@@ -91,3 +91,24 @@ public class UserService {
         return PageResponse.of(all, page, size);
     }
 
+    public UserView create(UserRequest req) {
+        return create(req, true);
+    }
+
+    private UserView create(UserRequest req, boolean mustChange) {
+        if (findByUsername(normalize(req.getUsername())).isPresent()) throw new ConflictException("Username already taken: " + req.getUsername());
+        checkStrength(req.getPassword());
+        Map<String, Object> doc = new HashMap<>();
+        String id = UUID.randomUUID().toString();
+        doc.put("createdAt", Instant.now().toString());
+        apply(doc, req);
+        doc.put("mustChangePassword", mustChange);
+        store.inTransaction(() -> {
+            store.save(COLLECTION, id, doc);
+            audit.record("CREATE", COLLECTION, id, "User " + doc.get("username") + " (" + req.getRole() + ")");
+            return null;
+        });
+        doc.put("id", id);
+        return toView(doc);
+    }
+
