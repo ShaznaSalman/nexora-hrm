@@ -112,3 +112,21 @@ public class UserService {
         return toView(doc);
     }
 
+    public UserView update(String id, UserRequest req) {
+        Map<String, Object> doc = store.findById(COLLECTION, id).orElseThrow(() -> new ResourceNotFoundException("User", id));
+        findByUsername(normalize(req.getUsername())).filter(other -> !id.equals(other.get("id")))
+                .ifPresent(other -> { throw new ConflictException("Username already taken: " + req.getUsername()); });
+        boolean reset = req.getPassword() != null && !req.getPassword().isBlank();
+        if (reset) checkStrength(req.getPassword());
+        String before = doc.get("username") + " (" + doc.get("role") + ")";
+        apply(doc, req);
+        if (reset) doc.put("mustChangePassword", true);
+        store.inTransaction(() -> {
+            store.save(COLLECTION, id, doc);
+            audit.record("UPDATE", COLLECTION, id, "User " + before + " -> " + doc.get("username") + " (" + doc.get("role") + ")"
+                    + (reset ? "; password reset" : ""));
+            return null;
+        });
+        return toView(doc);
+    }
+
