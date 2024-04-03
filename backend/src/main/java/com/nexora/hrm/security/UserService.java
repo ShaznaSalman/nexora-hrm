@@ -130,3 +130,37 @@ public class UserService {
         return toView(doc);
     }
 
+    public void delete(String id, String currentUsername) {
+        Map<String, Object> doc = store.findById(COLLECTION, id).orElseThrow(() -> new ResourceNotFoundException("User", id));
+        if (Objects.equals(doc.get("username"), currentUsername)) throw new ConflictException("You cannot delete your own account");
+        store.inTransaction(() -> {
+            store.delete(COLLECTION, id);
+            audit.record("DELETE", COLLECTION, id, "User " + doc.get("username"));
+            return null;
+        });
+    }
+
+    /**
+     * First start only. Development: three demo accounts. Production: a single "admin" whose
+     * password comes from ADMIN_INITIAL_PASSWORD (or is generated and logged once), and who must
+     * change it at first sign-in.
+     */
+    public void createDefaultAccountsIfEmpty(boolean demoAccounts, String initialAdminPassword) {
+        if (!store.findAll(COLLECTION).isEmpty()) return;
+        if (demoAccounts) {
+            create(new UserRequest("admin", "System Administrator", "ADMIN", "admin123"), false);
+            create(new UserRequest("manager", "Department Manager", "MANAGER", "manager123"), false);
+            create(new UserRequest("staff", "Staff Member", "STAFF", "staff123"), false);
+            log.warn("Development mode: created demo accounts admin/admin123, manager/manager123, staff/staff123.");
+            return;
+        }
+        String password = initialAdminPassword;
+        if (password == null || password.isBlank()) {
+            password = randomPassword();
+            log.warn("Created user 'admin' with one-time password: {} (you will be asked to change it at first sign-in)", password);
+        } else {
+            log.info("Created user 'admin' with the password from ADMIN_INITIAL_PASSWORD (change required at first sign-in)");
+        }
+        create(new UserRequest("admin", "System Administrator", "ADMIN", password), true);
+    }
+
