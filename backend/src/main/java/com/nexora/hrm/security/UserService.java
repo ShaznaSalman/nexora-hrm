@@ -164,3 +164,16 @@ public class UserService {
         create(new UserRequest("admin", "System Administrator", "ADMIN", password), true);
     }
 
+    private void apply(Map<String, Object> doc, UserRequest req) {
+        doc.put("username", normalize(req.getUsername()));
+        doc.put("fullName", req.getFullName());
+        doc.put("role", req.getRole());
+        if (req.getPassword() != null && !req.getPassword().isBlank()) doc.put("passwordHash", encoder.encode(req.getPassword()));
+    }
+
+    private static void checkStrength(String password) {
+        if (password == null || password.length() < MIN_PASSWORD) {
+            throw new BadRequestException("Password must be at least " + MIN_PASSWORD + " characters");
+        }
+    }
+
