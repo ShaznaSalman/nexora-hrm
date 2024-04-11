@@ -189,3 +189,17 @@ public class UserService {
         return username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
     }
 
+    private Optional<Map<String, Object>> findByUsername(String normalized) {
+        return store.findAll(COLLECTION).stream().filter(d -> normalized.equals(d.get("username"))).findFirst();
+    }
+
+    private static AuthUser toAuthUser(Map<String, Object> d) {
+        return new AuthUser((String) d.get("username"), (String) d.get("fullName"), (String) d.get("role"),
+                Boolean.TRUE.equals(d.get("mustChangePassword")));
+    }
+
+    private static UserView toView(Map<String, Object> d) {
+        return new UserView((String) d.get("id"), (String) d.get("username"), (String) d.get("fullName"),
+                (String) d.get("role"), Boolean.TRUE.equals(d.get("mustChangePassword")), (String) d.get("createdAt"));
+    }
+}
