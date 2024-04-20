@@ -19,3 +19,25 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** Creates the first sign-in accounts, then (development only) loads demo rows into empty collections. */
+@Component
+@Order(1)
+public class DataSeeder implements CommandLineRunner {
+    private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
+    private final List<AbstractCrudService<? extends BaseEntity>> services;
+    private final UserService users;
+    private final boolean seedDemoData;
+    private final boolean demoAccounts;
+    private final String initialAdminPassword;
+
+    public DataSeeder(List<AbstractCrudService<? extends BaseEntity>> services, UserService users,
+                      @Value("${app.seed-demo-data:false}") boolean seedDemoData,
+                      @Value("${app.demo-accounts:false}") boolean demoAccounts,
+                      @Value("${app.initial-admin-password:}") String initialAdminPassword) {
+        this.services = services;
+        this.users = users;
+        this.seedDemoData = seedDemoData;
+        this.demoAccounts = demoAccounts;
+        this.initialAdminPassword = initialAdminPassword;
+    }
+
