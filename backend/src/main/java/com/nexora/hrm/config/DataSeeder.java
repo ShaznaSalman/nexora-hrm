@@ -41,3 +41,26 @@ public class DataSeeder implements CommandLineRunner {
         this.initialAdminPassword = initialAdminPassword;
     }
 
+    @Override
+    public void run(String... args) throws Exception {
+        users.createDefaultAccountsIfEmpty(demoAccounts, initialAdminPassword);
+        if (!seedDemoData) return;
+        Map<String, List<Map<String, Object>>> seed;
+        try (InputStream in = new ClassPathResource("seed-data.json").getInputStream()) {
+            seed = new ObjectMapper().readValue(in, new TypeReference<LinkedHashMap<String, List<Map<String, Object>>>>() {});
+        }
+        // seed-data.json lists collections so that linked records come first
+        for (var entry : seed.entrySet()) {
+            services.stream()
+                    .filter(s -> s.repository().collection().equals(entry.getKey()))
+                    .findFirst()
+                    .ifPresent(s -> seedCollection(s, entry.getValue()));
+        }
+    }
+
+    private <T extends BaseEntity> void seedCollection(AbstractCrudService<T> service, List<Map<String, Object>> rows) {
+        if (rows.isEmpty() || service.repository().count() > 0) return;
+        rows.forEach(row -> service.importRecord(Json.MAPPER.convertValue(row, service.repository().entityType())));
+        log.info("Seeded {} demo rows into '{}'", rows.size(), service.repository().collection());
+    }
+}
