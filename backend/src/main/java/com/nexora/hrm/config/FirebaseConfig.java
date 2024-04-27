@@ -27,3 +27,37 @@ import java.util.Optional;
 public class FirebaseConfig {
     private static final Logger log = LoggerFactory.getLogger(FirebaseConfig.class);
 
+    /** The connected Firebase app, or empty when running without Firebase. */
+    public record Firebase(Optional<FirebaseApp> app) {
+    }
+
+    @Bean
+    public Firebase firebase(@Value("${app.firebase.credentials:}") String credentialsPath,
+                             @Value("${app.firebase.use-default-credentials:false}") boolean useDefault,
+                             @Value("${app.firebase.project-id:}") String projectId) throws Exception {
+        GoogleCredentials credentials;
+        if (useDefault) {
+            // e.g. on Cloud Run, where the service account is provided by the platform
+            credentials = GoogleCredentials.getApplicationDefault();
+        } else if (credentialsPath != null && !credentialsPath.isBlank() && Files.exists(Path.of(credentialsPath))) {
+            try (InputStream in = new FileInputStream(credentialsPath)) {
+                credentials = GoogleCredentials.fromStream(in);
+            }
+        } else {
+            log.warn("No Firebase credentials configured. Using the in-memory data store and local file storage - data resets on restart.");
+            return new Firebase(Optional.empty());
+        }
+        FirebaseOptions.Builder options = FirebaseOptions.builder().setCredentials(credentials);
+        if (projectId != null && !projectId.isBlank()) options.setProjectId(projectId);
+        FirebaseApp app = FirebaseApp.getApps().isEmpty() ? FirebaseApp.initializeApp(options.build()) : FirebaseApp.getInstance();
+        log.info("Connected to Firebase project {}", app.getOptions().getProjectId());
+        return new Firebase(Optional.of(app));
+    }
+
+    @Bean
+    public DataStore dataStore(Firebase firebase) {
+        return firebase.app()
+                .<DataStore>map(app -> new FirestoreDataStore(FirestoreClient.getFirestore(app)))
+                .orElseGet(InMemoryDataStore::new);
+    }
+
