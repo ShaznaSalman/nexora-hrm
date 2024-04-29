@@ -61,3 +61,15 @@ public class FirebaseConfig {
                 .orElseGet(InMemoryDataStore::new);
     }
 
+    @Bean
+    public FileStore fileStore(Firebase firebase,
+                               @Value("${app.firebase.storage-bucket:}") String bucket,
+                               @Value("${app.files.local-dir:./data/uploads}") String localDir) {
+        if (firebase.app().isPresent() && !bucket.isBlank()) {
+            log.info("Attachments are stored in Firebase Storage bucket {}", bucket);
+            return new FirebaseStorageFileStore(StorageClient.getInstance(firebase.app().get()).bucket(bucket));
+        }
+        log.info("Attachments are stored on local disk in {}", Path.of(localDir).toAbsolutePath());
+        return new LocalFileStore(Path.of(localDir));
+    }
+}
