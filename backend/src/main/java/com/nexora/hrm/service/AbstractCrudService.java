@@ -12,3 +12,18 @@ import com.nexora.hrm.model.BaseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+import java.util.function.Function;
+
+/**
+ * Create, update and delete each run in one transaction together with the business rules they
+ * trigger (BeforeSaveEvent listeners) and the audit-log entry, so they succeed or fail together.
+ */
+public abstract class AbstractCrudService<T extends BaseEntity> {
+    protected final AbstractRepository<T> repository;
+    private ApplicationEventPublisher events;
+    private AuditService audit;
+    private Set<String> fields;
+
