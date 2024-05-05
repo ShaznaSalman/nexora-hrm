@@ -41,3 +41,14 @@ public abstract class AbstractCrudService<T extends BaseEntity> {
         this.audit = audit;
     }
 
+    public AbstractRepository<T> repository() {
+        return repository;
+    }
+
+    public List<T> search(String query) {
+        List<T> all = repository.findAll();
+        if (query == null || query.isBlank()) return all;
+        String q = query.toLowerCase(Locale.ROOT);
+        return all.stream().filter(e -> e.toString().toLowerCase(Locale.ROOT).contains(q)).toList();
+    }
+
