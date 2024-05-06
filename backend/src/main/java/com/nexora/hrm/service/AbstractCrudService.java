@@ -52,3 +52,15 @@ public abstract class AbstractCrudService<T extends BaseEntity> {
         return all.stream().filter(e -> e.toString().toLowerCase(Locale.ROOT).contains(q)).toList();
     }
 
+    /**
+     * Without a search term the page is read with a database query (order by + offset + limit).
+     * Firestore has no substring search, so with a search term the rows are filtered here instead.
+     */
+    public PageResponse<T> page(String query, int page, int size, String sort, String dir) {
+        int s = Math.max(1, Math.min(size, 1000));
+        int p = Math.max(0, page);
+        boolean noSort = sort == null || sort.isBlank();
+        String field = noSort ? "createdAt" : sort;
+        boolean desc = noSort || "desc".equalsIgnoreCase(dir);
+        if (!fieldNames().contains(field)) throw new BadRequestException("Cannot sort by " + field);
+
