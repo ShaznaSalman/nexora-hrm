@@ -64,3 +64,17 @@ public abstract class AbstractCrudService<T extends BaseEntity> {
         boolean desc = noSort || "desc".equalsIgnoreCase(dir);
         if (!fieldNames().contains(field)) throw new BadRequestException("Cannot sort by " + field);
 
+        if (query == null || query.isBlank()) {
+            DataStore.PageResult r = repository.store().query(repository.collection(), field, desc, p * s, s);
+            List<T> rows = r.rows().stream().map(repository::toEntity).toList();
+            return new PageResponse<>(rows, r.total(), p, s, (int) ((r.total() + s - 1) / s));
+        }
+        List<Map<String, Object>> rows = new ArrayList<>(search(query).stream().map(Json::toMap).toList());
+        Paging.sort(rows, field, desc);
+        return PageResponse.of(rows.stream().map(repository::toEntity).toList(), p, s);
+    }
+
+    public T findById(String id) {
+        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(repository.collection(), id));
+    }
+
