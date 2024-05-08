@@ -78,3 +78,26 @@ public abstract class AbstractCrudService<T extends BaseEntity> {
         return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(repository.collection(), id));
     }
 
+    public T create(T entity) {
+        return repository.inTransaction(() -> {
+            entity.setId(null);
+            entity.setCreatedAt(null);
+            prepare(entity, null);
+            T saved = repository.save(entity);
+            audit("CREATE", saved, null);
+            return saved;
+        });
+    }
+
+    public T update(String id, T entity) {
+        return repository.inTransaction(() -> {
+            T existing = findById(id);
+            entity.setId(id);
+            entity.setCreatedAt(existing.getCreatedAt());
+            prepare(entity, existing);
+            T saved = repository.save(entity);
+            audit("UPDATE", saved, existing);
+            return saved;
+        });
+    }
+
