@@ -139,3 +139,21 @@ public abstract class AbstractCrudService<T extends BaseEntity> {
         beforeSave(entity);
     }
 
+    private void audit(String action, T now, T before) {
+        if (audit != null) {
+            audit.recordChange(action, repository.collection(), now.getId(), before == null ? null : Json.toMap(before), Json.toMap(now));
+        }
+    }
+
+    /** Property names of the entity: the only fields the API lets you sort by. */
+    private Set<String> fieldNames() {
+        if (fields == null) {
+            try {
+                fields = new LinkedHashSet<>(Json.toMap(repository.entityType().getDeclaredConstructor().newInstance()).keySet());
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        return fields;
+    }
+
