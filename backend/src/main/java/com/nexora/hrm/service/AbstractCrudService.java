@@ -157,3 +157,18 @@ public abstract class AbstractCrudService<T extends BaseEntity> {
         return fields;
     }
 
+    /** Checks linked record ids and copies their display names onto the record. */
+    protected void resolveReferences(T entity) {
+    }
+
+    /** Hook for derived fields. */
+    protected void beforeSave(T entity) {
+    }
+
+    protected static <R extends BaseEntity> String refName(AbstractRepository<R> repo, String id,
+                                                           Function<R, String> display, String label) {
+        if (id == null || id.isBlank()) return null;
+        return repo.findById(id).map(display)
+                .orElseThrow(() -> new BadRequestException("Unknown " + label + ": " + id));
+    }
+
