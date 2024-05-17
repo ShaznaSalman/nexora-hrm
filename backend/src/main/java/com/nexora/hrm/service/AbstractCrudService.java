@@ -172,3 +172,13 @@ public abstract class AbstractCrudService<T extends BaseEntity> {
                 .orElseThrow(() -> new BadRequestException("Unknown " + label + ": " + id));
     }
 
+    protected static String join(String... parts) {
+        StringJoiner j = new StringJoiner(" ");
+        for (String p : parts) if (p != null && !p.isBlank()) j.add(p);
+        return j.toString();
+    }
+
+    protected static double nz(Double d) {
+        return d == null ? 0 : d;
+    }
+
