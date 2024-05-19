@@ -182,3 +182,19 @@ public abstract class AbstractCrudService<T extends BaseEntity> {
         return d == null ? 0 : d;
     }
 
+    protected static Integer daysBetween(String start, String end) {
+        try {
+            return (int) ChronoUnit.DAYS.between(LocalDate.parse(start), LocalDate.parse(end)) + 1;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String csv(Object v) {
+        if (v == null) return "";
+        String s = String.valueOf(v);
+        if (!s.isEmpty() && "=+-@".indexOf(s.charAt(0)) >= 0) s = "'" + s; // keep spreadsheet formulas from running
+        boolean quote = s.contains(",") || s.contains("\"") || s.contains("\n") || s.startsWith("'");
+        return quote ? "\"" + s.replace("\"", "\"\"") + "\"" : s;
+    }
+}
