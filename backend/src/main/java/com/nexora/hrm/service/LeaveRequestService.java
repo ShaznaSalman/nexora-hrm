@@ -9,3 +9,18 @@ import org.springframework.stereotype.Service;
 public class LeaveRequestService extends AbstractCrudService<LeaveRequest> {
     private final EmployeeRepository employeeRepository;
 
+    public LeaveRequestService(LeaveRequestRepository repository, EmployeeRepository employeeRepository) {
+        super(repository);
+        this.employeeRepository = employeeRepository;
+    }
+
+    @Override
+    protected void resolveReferences(LeaveRequest e) {
+        e.setEmployeeName(refName(employeeRepository, e.getEmployeeId(), x -> join(x.getFirstName(), x.getLastName()), "employee"));
+    }
+
+    @Override
+    protected void beforeSave(LeaveRequest e) {
+        e.setDays(daysBetween(e.getStartDate(), e.getEndDate()));
+    }
+}
