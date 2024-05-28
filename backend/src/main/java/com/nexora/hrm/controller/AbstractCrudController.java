@@ -42,3 +42,20 @@ public abstract class AbstractCrudController<T extends BaseEntity> {
         return service.findById(id);
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public T create(@Valid @RequestBody T entity) {
+        return service.create(entity);
+    }
+
+    @PutMapping("/{id}")
+    public T update(@PathVariable String id, @Valid @RequestBody T entity) {
+        return service.update(id, entity);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable String id) {
+        service.delete(id);
+    }
+}
