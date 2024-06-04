@@ -34,3 +34,20 @@ public class AttachmentController {
         return attachments.upload(collection, recordId, file);
     }
 
+    @GetMapping("/{id}/download")
+    public ResponseEntity<byte[]> download(@PathVariable String id) {
+        AttachmentService.Download d = attachments.download(id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(d.fileName(), StandardCharsets.UTF_8).build().toString())
+                .header("X-Content-Type-Options", "nosniff")
+                .contentType(MediaType.parseMediaType(d.contentType()))
+                .body(d.data());
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable String id) {
+        attachments.delete(id);
+    }
+}
