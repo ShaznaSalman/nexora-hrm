@@ -29,3 +29,16 @@ public class AuthController {
         return Map.of("token", tokens.issue(user), "user", user);
     }
 
+    @GetMapping("/me")
+    public AuthUser me(@AuthenticationPrincipal AuthUser user) {
+        return user;
+    }
+
+    /** Changes the signed-in user's password and returns a fresh token. */
+    @PostMapping("/password")
+    public Map<String, Object> changePassword(@AuthenticationPrincipal AuthUser user, @Valid @RequestBody PasswordChangeRequest req) {
+        if (user == null) throw new UnauthorizedException("Sign in first");
+        AuthUser updated = users.changePassword(user.username(), req.currentPassword(), req.newPassword());
+        return Map.of("token", tokens.issue(updated), "user", updated);
+    }
+}
