@@ -10,3 +10,15 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
+@RestController
+@RequestMapping("/api/dashboard")
+public class DashboardController {
+    private final DataStore dataStore;
+    private final DepartmentRepository departmentRepository;
+    private final EmployeeRepository employeeRepository;
+    private final AttendanceRepository attendanceRepository;
+    private final LeaveRequestRepository leaveRequestRepository;
+    private final PayrollRepository payrollRepository;
+    private final JobPostingRepository jobPostingRepository;
+    private final PerformanceReviewRepository performanceReviewRepository;
+
