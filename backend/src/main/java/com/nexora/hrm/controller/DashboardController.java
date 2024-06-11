@@ -22,3 +22,21 @@ public class DashboardController {
     private final JobPostingRepository jobPostingRepository;
     private final PerformanceReviewRepository performanceReviewRepository;
 
+    public DashboardController(DataStore dataStore,
+                               DepartmentRepository departmentRepository,
+                               EmployeeRepository employeeRepository,
+                               AttendanceRepository attendanceRepository,
+                               LeaveRequestRepository leaveRequestRepository,
+                               PayrollRepository payrollRepository,
+                               JobPostingRepository jobPostingRepository,
+                               PerformanceReviewRepository performanceReviewRepository) {
+        this.dataStore = dataStore;
+        this.departmentRepository = departmentRepository;
+        this.employeeRepository = employeeRepository;
+        this.attendanceRepository = attendanceRepository;
+        this.leaveRequestRepository = leaveRequestRepository;
+        this.payrollRepository = payrollRepository;
+        this.jobPostingRepository = jobPostingRepository;
+        this.performanceReviewRepository = performanceReviewRepository;
+    }
+
