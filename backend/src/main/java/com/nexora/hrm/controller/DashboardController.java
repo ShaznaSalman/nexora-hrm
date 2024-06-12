@@ -56,3 +56,15 @@ public class DashboardController {
         return body;
     }
 
+    private static <T> Map<String, Object> summarize(List<T> rows, Function<T, String> groupBy, ToDoubleFunction<T> sumBy) {
+        Map<String, Object> s = new LinkedHashMap<>();
+        s.put("count", rows.size());
+        if (groupBy != null) {
+            Map<String, Long> groups = new TreeMap<>();
+            rows.forEach(r -> groups.merge(Optional.ofNullable(groupBy.apply(r)).orElse("UNSET"), 1L, Long::sum));
+            s.put("breakdown", groups);
+        }
+        if (sumBy != null) s.put("total", rows.stream().mapToDouble(sumBy).sum());
+        return s;
+    }
+}
