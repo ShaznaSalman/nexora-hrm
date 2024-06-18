@@ -16,3 +16,14 @@ public class LeaveActionsController {
     private final DataStore store;
     private final AuditService audit;
 
+    public LeaveActionsController(LeaveRequestService leaves, DataStore store, AuditService audit) {
+        this.leaves = leaves;
+        this.store = store;
+        this.audit = audit;
+    }
+
+    @PostMapping("/{id}/approve")
+    public LeaveRequest approve(@PathVariable String id) {
+        return decide(id, "APPROVED");
+    }
+
