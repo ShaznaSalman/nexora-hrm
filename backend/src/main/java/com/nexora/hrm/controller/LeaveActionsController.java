@@ -27,3 +27,19 @@ public class LeaveActionsController {
         return decide(id, "APPROVED");
     }
 
+    @PostMapping("/{id}/reject")
+    public LeaveRequest reject(@PathVariable String id) {
+        return decide(id, "REJECTED");
+    }
+
+    private LeaveRequest decide(String id, String status) {
+        return store.inTransaction(() -> {
+            LeaveRequest leave = leaves.findById(id);
+            if (!"PENDING".equals(leave.getStatus())) throw new ConflictException("Only pending requests can be approved or rejected");
+            leave.setStatus(status);
+            LeaveRequest saved = leaves.update(id, leave);
+            audit.record("ACTION", "leaveRequests", id, status.charAt(0) + status.substring(1).toLowerCase() + " leave for " + saved.getEmployeeName());
+            return saved;
+        });
+    }
+}
