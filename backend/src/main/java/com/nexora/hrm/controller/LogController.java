@@ -37,3 +37,17 @@ public class LogController {
         return pageOf(NotificationService.COLLECTION, q, page, size);
     }
 
+    private PageResponse<Map<String, Object>> pageOf(String collection, String q, int page, int size) {
+        int s = Math.max(1, Math.min(size, 200));
+        int p = Math.max(0, page);
+        if (q == null || q.isBlank()) {
+            DataStore.PageResult r = store.query(collection, "createdAt", true, p * s, s);
+            return new PageResponse<>(r.rows(), r.total(), p, s, (int) ((r.total() + s - 1) / s));
+        }
+        String needle = q.toLowerCase(Locale.ROOT);
+        List<Map<String, Object>> rows = new ArrayList<>(store.findAll(collection).stream()
+                .filter(d -> d.values().toString().toLowerCase(Locale.ROOT).contains(needle)).toList());
+        Paging.sort(rows, "createdAt", true);
+        return PageResponse.of(rows, p, s);
+    }
+}
