@@ -12,3 +12,22 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.*;
+
+@RestController
+@RequestMapping("/api/payroll")
+public class PayrollActionsController {
+    /** Employee EPF contribution in Sri Lanka. */
+    static final double EPF_RATE = 0.08;
+    private final PayrollService payroll;
+    private final EmployeeRepository employees;
+    private final DataStore store;
+    private final AuditService audit;
+
+    public PayrollActionsController(PayrollService payroll, EmployeeRepository employees, DataStore store, AuditService audit) {
+        this.payroll = payroll;
+        this.employees = employees;
+        this.store = store;
+        this.audit = audit;
+    }
+
