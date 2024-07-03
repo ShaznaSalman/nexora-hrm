@@ -39,3 +39,53 @@ public class PayrollActionsController {
         return store.inTransaction(() -> run(period));
     }
 
+    /** One transaction: either every payroll line for the period is created, or none. */
+    private Map<String, Object> run(String period) {
+        Set<String> done = new HashSet<>();
+        payroll.repository().findAll().stream().filter(p -> period.equals(p.getPeriod())).forEach(p -> done.add(p.getEmployeeId()));
+        int created = 0, skipped = 0;
+        for (Employee e : employees.findAll()) {
+            if ("TERMINATED".equals(e.getStatus()) || done.contains(e.getId())) {
+                skipped++;
+                continue;
+            }
+            Payroll p = new Payroll();
+            p.setEmployeeId(e.getId());
+            p.setPeriod(period);
+            p.setBasic(e.getSalary() == null ? 0 : e.getSalary());
+            p.setAllowances(0.0);
+            p.setDeductions(Math.round(p.getBasic() * EPF_RATE * 100) / 100.0);
+            p.setStatus("DRAFT");
+            payroll.create(p);
+            created++;
+        }
+        audit.record("ACTION", "payroll", period, "Payroll run: " + created + " created, " + skipped + " skipped");
+        return Map.of("created", created, "skipped", skipped,
+                "message", created + " payroll line(s) created for " + period + ", " + skipped + " skipped");
+    }
+
+    @GetMapping("/{id}/payslip.pdf")
+    public ResponseEntity<byte[]> payslip(@PathVariable String id) {
+        Payroll p = payroll.findById(id);
+        Employee e = employees.findById(p.getEmployeeId()).orElse(new Employee());
+        Map<String, String> head = new LinkedHashMap<>();
+        head.put("Employee", p.getEmployeeName());
+        head.put("Employee code", e.getEmployeeCode());
+        head.put("Department", e.getDepartmentName());
+        head.put("Position", e.getPosition());
+        head.put("Pay period", p.getPeriod());
+        head.put("Status", p.getStatus());
+        List<String[]> lines = List.of(
+                new String[]{"Basic salary", PdfBuilder.money(p.getBasic()), ""},
+                new String[]{"Allowances", PdfBuilder.money(p.getAllowances()), ""},
+                new String[]{"Deductions (EPF and other)", "", PdfBuilder.money(p.getDeductions())});
+        byte[] pdf = new PdfBuilder("Payslip", "Pay period " + p.getPeriod())
+                .keyValues(head)
+                .heading("Earnings and deductions")
+                .table(new String[]{"Item", "Earnings", "Deductions"}, lines, new float[]{4, 2, 2}, 1, 2)
+                .total("Net pay", PdfBuilder.money(p.getNetPay()))
+                .note("This is a computer-generated payslip and needs no signature.")
+                .build();
+        return PdfBuilder.response(pdf, "payslip-" + e.getEmployeeCode() + "-" + p.getPeriod() + ".pdf");
+    }
+}
