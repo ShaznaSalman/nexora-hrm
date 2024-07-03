@@ -31,3 +31,11 @@ public class PayrollActionsController {
         this.audit = audit;
     }
 
+    /** Creates DRAFT payroll lines for every employee who isn't terminated and has none for the period yet. */
+    @PostMapping("/generate")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public Map<String, Object> generate(@RequestParam String period) {
+        if (!period.matches("\\d{4}-(0[1-9]|1[0-2])")) throw new BadRequestException("Period must look like 2024-12");
+        return store.inTransaction(() -> run(period));
+    }
+
