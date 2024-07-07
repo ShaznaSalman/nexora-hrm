@@ -23,3 +23,22 @@ public class AuditService {
         this.store = store;
     }
 
+    public void recordChange(String action, String collection, String recordId,
+                             Map<String, Object> before, Map<String, Object> after) {
+        String summary;
+        if (before == null) {
+            summary = "Created";
+        } else {
+            StringJoiner changes = new StringJoiner("; ");
+            TreeSet<String> keys = new TreeSet<>(before.keySet());
+            keys.addAll(after.keySet());
+            for (String k : keys) {
+                if (IGNORED.contains(k)) continue;
+                Object was = before.get(k), now = after.get(k);
+                if (!Objects.equals(was, now)) changes.add(k + ": " + show(was) + " -> " + show(now));
+            }
+            summary = changes.length() == 0 ? "No changes" : changes.toString();
+        }
+        record(action, collection, recordId, summary);
+    }
+
