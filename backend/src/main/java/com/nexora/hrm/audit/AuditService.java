@@ -42,3 +42,14 @@ public class AuditService {
         record(action, collection, recordId, summary);
     }
 
+    public void record(String action, String collection, String recordId, String summary) {
+        Map<String, Object> doc = new LinkedHashMap<>();
+        doc.put("createdAt", Instant.now().toString());
+        doc.put("user", currentUser());
+        doc.put("action", action);
+        doc.put("collection", collection);
+        doc.put("recordId", recordId);
+        doc.put("summary", summary.length() > 1000 ? summary.substring(0, 1000) + "..." : summary);
+        store.save(COLLECTION, UUID.randomUUID().toString(), doc);
+    }
+
