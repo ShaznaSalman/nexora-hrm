@@ -53,3 +53,15 @@ public class AuditService {
         store.save(COLLECTION, UUID.randomUUID().toString(), doc);
     }
 
+    /** Username of the signed-in user, or "system" for scheduled jobs and start-up. */
+    public static String currentUser() {
+        Authentication a = SecurityContextHolder.getContext().getAuthentication();
+        return a == null || !a.isAuthenticated() || a instanceof AnonymousAuthenticationToken ? "system" : a.getName();
+    }
+
+    private static String show(Object v) {
+        if (v == null || "".equals(v)) return "(empty)";
+        String s = String.valueOf(v);
+        return s.length() > 60 ? s.substring(0, 57) + "..." : s;
+    }
+}
