@@ -38,3 +38,14 @@ public class AttachmentService {
     private final List<AbstractRepository<? extends BaseEntity>> repositories;
     private final AuditService audit;
 
+    public AttachmentService(DataStore store, FileStore files,
+                             List<AbstractRepository<? extends BaseEntity>> repositories, AuditService audit) {
+        this.store = store;
+        this.files = files;
+        this.repositories = repositories;
+        this.audit = audit;
+    }
+
+    public record Download(String fileName, String contentType, byte[] data) {
+    }
+
