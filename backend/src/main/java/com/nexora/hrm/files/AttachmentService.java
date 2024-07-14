@@ -66,3 +66,33 @@ public class AttachmentService {
         String type = TYPES.get(ext);
         if (type == null) throw new BadRequestException("File type not allowed. Allowed: " + String.join(", ", new TreeSet<>(TYPES.keySet())));
 
+        String id = UUID.randomUUID().toString();
+        String path = collection + "/" + recordId + "/" + id;
+        try {
+            files.put(path, file.getBytes(), type);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        Map<String, Object> doc = new LinkedHashMap<>();
+        doc.put("createdAt", Instant.now().toString());
+        doc.put("collection", collection);
+        doc.put("recordId", recordId);
+        doc.put("fileName", name);
+        doc.put("contentType", type);
+        doc.put("size", file.getSize());
+        doc.put("storagePath", path);
+        doc.put("uploadedBy", AuditService.currentUser());
+        store.inTransaction(() -> {
+            store.save(COLLECTION, id, doc);
+            audit.record("ATTACH", collection, recordId, "Attached " + name);
+            return null;
+        });
+        doc.put("id", id);
+        return doc;
+    }
+
+    public Download download(String id) {
+        Map<String, Object> doc = find(id);
+        return new Download((String) doc.get("fileName"), (String) doc.get("contentType"), files.get((String) doc.get("storagePath")));
+    }
+
