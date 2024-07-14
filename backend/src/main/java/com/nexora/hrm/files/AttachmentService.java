@@ -49,3 +49,20 @@ public class AttachmentService {
     public record Download(String fileName, String contentType, byte[] data) {
     }
 
+    public List<Map<String, Object>> list(String collection, String recordId) {
+        requireRecord(collection, recordId);
+        return store.findAll(COLLECTION).stream()
+                .filter(a -> collection.equals(a.get("collection")) && recordId.equals(a.get("recordId")))
+                .sorted(Comparator.comparing(a -> String.valueOf(a.get("createdAt")), Comparator.reverseOrder()))
+                .toList();
+    }
+
+    public Map<String, Object> upload(String collection, String recordId, MultipartFile file) {
+        requireRecord(collection, recordId);
+        if (file == null || file.isEmpty()) throw new BadRequestException("Choose a file to upload");
+        if (file.getSize() > MAX_BYTES) throw new BadRequestException("Files can be at most 10 MB");
+        String name = cleanName(file.getOriginalFilename());
+        String ext = name.contains(".") ? name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) : "";
+        String type = TYPES.get(ext);
+        if (type == null) throw new BadRequestException("File type not allowed. Allowed: " + String.join(", ", new TreeSet<>(TYPES.keySet())));
+
