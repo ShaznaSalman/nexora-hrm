@@ -96,3 +96,17 @@ public class AttachmentService {
         return new Download((String) doc.get("fileName"), (String) doc.get("contentType"), files.get((String) doc.get("storagePath")));
     }
 
+    public void delete(String id) {
+        Map<String, Object> doc = find(id);
+        store.inTransaction(() -> {
+            store.delete(COLLECTION, id);
+            audit.record("DETACH", (String) doc.get("collection"), (String) doc.get("recordId"), "Removed " + doc.get("fileName"));
+            return null;
+        });
+        files.delete((String) doc.get("storagePath"));
+    }
+
+    private Map<String, Object> find(String id) {
+        return store.findById(COLLECTION, id).orElseThrow(() -> new ResourceNotFoundException("Attachment", id));
+    }
+
