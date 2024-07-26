@@ -15,3 +15,21 @@ public class FirebaseStorageFileStore implements FileStore {
         bucket.create(path, data, contentType);
     }
 
+    @Override
+    public byte[] get(String path) {
+        Blob blob = bucket.get(path);
+        if (blob == null) throw new IllegalStateException("File missing from storage: " + path);
+        return blob.getContent();
+    }
+
+    @Override
+    public void delete(String path) {
+        Blob blob = bucket.get(path);
+        if (blob != null) blob.delete();
+    }
+
+    @Override
+    public String backendName() {
+        return "firebase-storage";
+    }
+}
