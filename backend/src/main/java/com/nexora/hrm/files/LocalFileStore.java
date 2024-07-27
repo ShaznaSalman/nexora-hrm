@@ -12,3 +12,14 @@ public class LocalFileStore implements FileStore {
         this.root = root.toAbsolutePath().normalize();
     }
 
+    @Override
+    public void put(String path, byte[] data, String contentType) {
+        try {
+            Path target = resolve(path);
+            Files.createDirectories(target.getParent());
+            Files.write(target, data);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
