@@ -23,3 +23,21 @@ public class LocalFileStore implements FileStore {
         }
     }
 
+    @Override
+    public byte[] get(String path) {
+        try {
+            return Files.readAllBytes(resolve(path));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    @Override
+    public void delete(String path) {
+        try {
+            Files.deleteIfExists(resolve(path));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
