@@ -41,3 +41,14 @@ public class LocalFileStore implements FileStore {
         }
     }
 
+    @Override
+    public String backendName() {
+        return "local";
+    }
+
+    private Path resolve(String path) {
+        Path p = root.resolve(path).normalize();
+        if (!p.startsWith(root)) throw new IllegalArgumentException("Invalid file path");
+        return p;
+    }
+}
