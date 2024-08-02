@@ -30,3 +30,33 @@ public class MailOutbox {
         this.from = from;
     }
 
+    @Scheduled(fixedDelayString = "${app.mail.poll-ms:30000}", initialDelay = 10000)
+    public void deliver() {
+        JavaMailSender sender = mail.getIfAvailable();
+        for (Map<String, Object> doc : store.findAll(NotificationService.COLLECTION)) {
+            if (!"PENDING".equals(doc.get("status"))) continue;
+            String id = (String) doc.get("id");
+            String to = (String) doc.get("to");
+            if (sender == null) {
+                log.info("[email not configured] To {}: {}", to, doc.get("subject"));
+                doc.put("status", "LOGGED");
+            } else {
+                try {
+                    SimpleMailMessage m = new SimpleMailMessage();
+                    m.setFrom(from);
+                    m.setTo(to.split(","));
+                    m.setSubject((String) doc.get("subject"));
+                    m.setText((String) doc.get("body"));
+                    sender.send(m);
+                    doc.put("status", "SENT");
+                    doc.put("sentAt", Instant.now().toString());
+                } catch (Exception e) {
+                    log.warn("Could not send notification {}: {}", id, e.getMessage());
+                    doc.put("status", "FAILED");
+                    doc.put("error", e.getMessage());
+                }
+            }
+            store.save(NotificationService.COLLECTION, id, doc);
+        }
+    }
+}
