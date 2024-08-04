@@ -18,3 +18,13 @@ public class NotificationService {
     private final DataStore store;
     private final List<String> team;
 
+    public NotificationService(DataStore store, @Value("${app.alerts.recipients:}") String recipients) {
+        this.store = store;
+        this.team = Arrays.stream(recipients.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+    }
+
+    /** Alert for the operations team (ALERT_EMAILS). */
+    public void notifyTeam(String type, String subject, String body) {
+        queue(String.join(",", team), type, subject, body);
+    }
+
