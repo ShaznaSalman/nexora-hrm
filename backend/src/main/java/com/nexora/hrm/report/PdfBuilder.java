@@ -13,3 +13,13 @@ import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.Map;
 
+/** Small helper for the printable documents (invoices, payslips, reports). */
+public final class PdfBuilder {
+    private static final Color ACCENT = new Color(13, 148, 136);
+    private static final Font BRAND = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, ACCENT);
+    private static final Font TITLE = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 20);
+    private static final Font HEAD = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, Color.WHITE);
+    private static final Font BOLD = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10);
+    private static final Font BODY = FontFactory.getFont(FontFactory.HELVETICA, 10);
+    private static final Font MUTED = FontFactory.getFont(FontFactory.HELVETICA, 9, Color.GRAY);
+
