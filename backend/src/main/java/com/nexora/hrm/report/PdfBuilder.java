@@ -23,3 +23,17 @@ public final class PdfBuilder {
     private static final Font BODY = FontFactory.getFont(FontFactory.HELVETICA, 10);
     private static final Font MUTED = FontFactory.getFont(FontFactory.HELVETICA, 9, Color.GRAY);
 
+    private final ByteArrayOutputStream out = new ByteArrayOutputStream();
+    private final Document doc = new Document(PageSize.A4, 48, 48, 48, 48);
+
+    public PdfBuilder(String title, String subtitle) {
+        PdfWriter.getInstance(doc, out);
+        doc.open();
+        add(new Paragraph("NEXORA HRM", BRAND));
+        Paragraph t = new Paragraph(title, TITLE);
+        t.setSpacingBefore(6);
+        add(t);
+        if (subtitle != null) add(new Paragraph(subtitle, MUTED));
+        spacer();
+    }
+
