@@ -89,3 +89,19 @@ public final class PdfBuilder {
         return add(p);
     }
 
+    public byte[] build() {
+        doc.close();
+        return out.toByteArray();
+    }
+
+    public static ResponseEntity<byte[]> response(byte[] pdf, String filename) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename.replaceAll("[^A-Za-z0-9._-]", "_") + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
+    }
+
+    public static String money(Double v) {
+        return String.format("%,.2f", v == null ? 0 : v);
+    }
+
