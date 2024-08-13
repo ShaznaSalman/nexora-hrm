@@ -76,3 +76,16 @@ public final class PdfBuilder {
         return add(t);
     }
 
+    public PdfBuilder total(String label, String value) {
+        Paragraph p = new Paragraph(label + "   " + value, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13));
+        p.setAlignment(Element.ALIGN_RIGHT);
+        p.setSpacingBefore(10);
+        return add(p);
+    }
+
+    public PdfBuilder note(String text) {
+        Paragraph p = new Paragraph(text, MUTED);
+        p.setSpacingBefore(18);
+        return add(p);
+    }
+
