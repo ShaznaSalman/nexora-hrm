@@ -54,3 +54,25 @@ public final class PdfBuilder {
         return add(t);
     }
 
+    /** A table with a coloured header row; columns listed in rightAligned are right-aligned (numbers). */
+    public PdfBuilder table(String[] headers, List<String[]> rows, float[] widths, int... rightAligned) {
+        PdfPTable t = new PdfPTable(widths);
+        t.setWidthPercentage(100);
+        t.setSpacingBefore(4);
+        for (int i = 0; i < headers.length; i++) t.addCell(cell(headers[i], HEAD, ACCENT, align(i, rightAligned)));
+        for (String[] row : rows) {
+            for (int i = 0; i < row.length; i++) {
+                PdfPCell c = cell(row[i] == null ? "" : row[i], BODY, null, align(i, rightAligned));
+                c.setBorderWidthBottom(0.5f);
+                c.setBorderColorBottom(Color.LIGHT_GRAY);
+                t.addCell(c);
+            }
+        }
+        if (rows.isEmpty()) {
+            PdfPCell c = cell("No rows", MUTED, null, Element.ALIGN_LEFT);
+            c.setColspan(headers.length);
+            t.addCell(c);
+        }
+        return add(t);
+    }
+
