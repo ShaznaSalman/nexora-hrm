@@ -105,3 +105,16 @@ public final class PdfBuilder {
         return String.format("%,.2f", v == null ? 0 : v);
     }
 
+    private PdfBuilder add(Element e) {
+        try {
+            doc.add(e);
+        } catch (Exception ex) {
+            throw new IllegalStateException("Could not build PDF", ex);
+        }
+        return this;
+    }
+
+    private void spacer() {
+        add(new Paragraph(" ", BODY));
+    }
+
