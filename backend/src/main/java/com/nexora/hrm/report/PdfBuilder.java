@@ -118,3 +118,17 @@ public final class PdfBuilder {
         add(new Paragraph(" ", BODY));
     }
 
+    private static int align(int column, int[] rightAligned) {
+        for (int r : rightAligned) if (r == column) return Element.ALIGN_RIGHT;
+        return Element.ALIGN_LEFT;
+    }
+
+    private static PdfPCell cell(String text, Font font, Color bg, int align) {
+        PdfPCell c = new PdfPCell(new Phrase(text, font));
+        c.setBorder(Rectangle.NO_BORDER);
+        c.setPadding(5);
+        c.setHorizontalAlignment(align);
+        if (bg != null) c.setBackgroundColor(bg);
+        return c;
+    }
+}
