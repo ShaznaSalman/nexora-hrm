@@ -95,3 +95,15 @@ public class LeaveRules {
         return s != null && e != null && !day.isBefore(s) && !day.isAfter(e);
     }
 
+    private static boolean overlaps(LocalDate s1, LocalDate e1, LocalDate s2, LocalDate e2) {
+        return s1 != null && e1 != null && s2 != null && e2 != null && !s1.isAfter(e2) && !s2.isAfter(e1);
+    }
+
+    private static LocalDate parse(String d) {
+        try {
+            return d == null ? null : LocalDate.parse(d);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}
