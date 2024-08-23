@@ -82,3 +82,16 @@ public class LeaveRules {
         }
     }
 
+    private void setStatus(String employeeId, String status) {
+        employees.findById(employeeId).ifPresent(e -> {
+            if ("TERMINATED".equals(e.getStatus()) || "PROBATION".equals(e.getStatus()) && "ACTIVE".equals(status)) return;
+            e.setStatus(status);
+            employees.save(e);
+        });
+    }
+
+    private static boolean covers(LeaveRequest l, LocalDate day) {
+        LocalDate s = parse(l.getStartDate()), e = parse(l.getEndDate());
+        return s != null && e != null && !day.isBefore(s) && !day.isAfter(e);
+    }
+
