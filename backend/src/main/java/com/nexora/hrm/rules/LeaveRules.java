@@ -37,3 +37,35 @@ public class LeaveRules {
         this.notifications = notifications;
     }
 
+    @EventListener
+    public void beforeSave(BeforeSaveEvent<?> event) {
+        if (!(event.entity() instanceof LeaveRequest leave)) return;
+        LeaveRequest prev = (LeaveRequest) event.previous();
+        LocalDate start = parse(leave.getStartDate());
+        LocalDate end = parse(leave.getEndDate());
+        if (start != null && end != null && end.isBefore(start)) throw new BadRequestException("End date is before start date");
+
+        boolean approving = "APPROVED".equals(leave.getStatus());
+        boolean wasApproved = prev != null && "APPROVED".equals(prev.getStatus());
+        if (approving) {
+            boolean overlaps = leaves.findAll().stream()
+                    .filter(o -> "APPROVED".equals(o.getStatus()))
+                    .filter(o -> !Objects.equals(o.getId(), leave.getId()))
+                    .filter(o -> Objects.equals(o.getEmployeeId(), leave.getEmployeeId()))
+                    .anyMatch(o -> overlaps(start, end, parse(o.getStartDate()), parse(o.getEndDate())));
+            if (overlaps) throw new ConflictException("This overlaps another approved leave for " + leave.getEmployeeName());
+        }
+        boolean decided = ("APPROVED".equals(leave.getStatus()) || "REJECTED".equals(leave.getStatus()))
+                && (prev == null || !leave.getStatus().equals(prev.getStatus()));
+        if (decided) {
+            String email = employees.findById(leave.getEmployeeId()).map(Employee::getEmail).orElse(null);
+            String verdict = leave.getStatus().toLowerCase();
+            notifications.notifyPerson(email, "LEAVE_" + leave.getStatus(), "Your leave request was " + verdict,
+                    "Hello " + leave.getEmployeeName() + ",\n\nYour " + (leave.getType() == null ? "" : leave.getType().toLowerCase() + " ")
+                            + "leave from " + leave.getStartDate() + " to " + leave.getEndDate() + " was " + verdict + ".");
+        }
+        LocalDate today = LocalDate.now();
+        if (approving && covers(leave, today)) setStatus(leave.getEmployeeId(), "ON_LEAVE");
+        else if (wasApproved && !approving && covers(prev, today)) setStatus(prev.getEmployeeId(), "ACTIVE");
+    }
+
