@@ -69,3 +69,16 @@ public class LeaveRules {
         else if (wasApproved && !approving && covers(prev, today)) setStatus(prev.getEmployeeId(), "ACTIVE");
     }
 
+    @EventListener(ApplicationReadyEvent.class)
+    @Scheduled(cron = "0 5 0 * * *")
+    public void syncEmployeeStatuses() {
+        LocalDate today = LocalDate.now();
+        List<LeaveRequest> current = leaves.findAll().stream()
+                .filter(l -> "APPROVED".equals(l.getStatus()) && covers(l, today)).toList();
+        for (Employee e : employees.findAll()) {
+            boolean away = current.stream().anyMatch(l -> e.getId().equals(l.getEmployeeId()));
+            if (away && "ACTIVE".equals(e.getStatus())) setStatus(e.getId(), "ON_LEAVE");
+            if (!away && "ON_LEAVE".equals(e.getStatus())) setStatus(e.getId(), "ACTIVE");
+        }
+    }
+
