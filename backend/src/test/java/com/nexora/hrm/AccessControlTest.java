@@ -27,3 +27,16 @@ class AccessControlTest {
         mvc.perform(get("/api/dashboard")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void loginIssuesAWorkingToken() throws Exception {
+        String body = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("username", "manager", "password", "manager123"))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String token = json.readTree(body).get("token").asText();
+        assertThat(json.readTree(body).at("/user/role").asText()).isEqualTo("MANAGER");
+
+        mvc.perform(get("/api/dashboard").header("Authorization", "Bearer " + token)).andExpect(status().isOk());
+        mvc.perform(get("/api/dashboard").header("Authorization", "Bearer " + token + "x")).andExpect(status().isUnauthorized());
+    }
+
