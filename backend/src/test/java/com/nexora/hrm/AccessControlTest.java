@@ -40,3 +40,20 @@ class AccessControlTest {
         mvc.perform(get("/api/dashboard").header("Authorization", "Bearer " + token + "x")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void wrongPasswordIsRejected() throws Exception {
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("username", "admin", "password", "nope"))))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void staffTokenGets403NotA401OnForbiddenCalls() throws Exception {
+        String body = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("username", "staff", "password", "staff123"))))
+                .andReturn().getResponse().getContentAsString();
+        String token = json.readTree(body).get("token").asText();
+        mvc.perform(delete("/api/departments/anything").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
