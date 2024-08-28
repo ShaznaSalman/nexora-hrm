@@ -57,3 +57,17 @@ class AccessControlTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void staffCannotDeleteOrManageUsers() throws Exception {
+        mvc.perform(delete("/api/departments/anything")).andExpect(status().isForbidden());
+        mvc.perform(get("/api/users")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminCanDeleteAndUnknownIdsGive404() throws Exception {
+        mvc.perform(delete("/api/departments/does-not-exist")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/users")).andExpect(status().isOk()).andExpect(jsonPath("$.content[0].passwordHash").doesNotExist());
+    }
+}
