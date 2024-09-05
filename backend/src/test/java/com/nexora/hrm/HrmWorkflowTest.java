@@ -22,3 +22,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@SpringBootTest(properties = {"spring.profiles.active=dev", "app.firebase.credentials=", "app.files.local-dir=target/test-uploads"})
+@AutoConfigureMockMvc
+class HrmWorkflowTest {
+    @Autowired
+    MockMvc mvc;
+    @Autowired
+    LeaveRequestService leaves;
+    @Autowired
+    EmployeeService employeeService;
+    @Autowired
+    EmployeeRepository employees;
+    @Autowired
+    PayrollRepository payroll;
+    @Autowired
+    DataStore store;
+
