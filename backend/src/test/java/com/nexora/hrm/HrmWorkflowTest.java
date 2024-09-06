@@ -70,3 +70,12 @@ class HrmWorkflowTest {
         return leaves.create(l);
     }
 
+    @Test
+    void leaveDaysAreCountedAndLinkedNameIsFilled() {
+        Employee e = newEmployee();
+        LeaveRequest l = request(e, LocalDate.of(2025, 1, 6), LocalDate.of(2025, 1, 10));
+        assertThat(l.getDays()).isEqualTo(5);
+        assertThat(l.getEmployeeName()).isEqualTo("Test Person");
+        assertThat(e.getDepartmentName()).isEqualTo("Engineering");
+    }
+
