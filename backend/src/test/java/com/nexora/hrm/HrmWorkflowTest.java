@@ -38,3 +38,35 @@ class HrmWorkflowTest {
     @Autowired
     DataStore store;
 
+    @Test
+    @WithMockUser(roles = "MANAGER")
+    void theEmployeeIsEmailedWhenLeaveIsDecided() throws Exception {
+        Employee e = newEmployee();
+        LeaveRequest l = request(e, LocalDate.of(2026, 5, 4), LocalDate.of(2026, 5, 5));
+        mvc.perform(post("/api/leave-requests/" + l.getId() + "/reject")).andExpect(status().isOk());
+        assertThat(store.findAll("notifications").stream().anyMatch(n -> "LEAVE_REJECTED".equals(n.get("type"))
+                && String.valueOf(n.get("to")).contains(e.getEmail()))).isTrue();
+    }
+
+    private Employee newEmployee() {
+        Employee e = new Employee();
+        e.setEmployeeCode("T" + System.nanoTime());
+        e.setFirstName("Test");
+        e.setLastName("Person");
+        e.setEmail("person" + System.nanoTime() + "@example.com");
+        e.setDepartmentId("dep-eng");
+        e.setSalary(1000.0);
+        e.setStatus("ACTIVE");
+        return employeeService.create(e);
+    }
+
+    private LeaveRequest request(Employee e, LocalDate start, LocalDate end) {
+        LeaveRequest l = new LeaveRequest();
+        l.setEmployeeId(e.getId());
+        l.setType("ANNUAL");
+        l.setStartDate(start.toString());
+        l.setEndDate(end.toString());
+        l.setStatus("PENDING");
+        return leaves.create(l);
+    }
+
