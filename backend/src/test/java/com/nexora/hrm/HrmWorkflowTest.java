@@ -79,3 +79,19 @@ class HrmWorkflowTest {
         assertThat(e.getDepartmentName()).isEqualTo("Engineering");
     }
 
+    @Test
+    void endBeforeStartIsRejected() {
+        Employee e = newEmployee();
+        assertThatThrownBy(() -> request(e, LocalDate.of(2025, 2, 10), LocalDate.of(2025, 2, 1)))
+                .isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    @WithMockUser(roles = "MANAGER")
+    void approvingLeaveThatCoversTodayPutsTheEmployeeOnLeave() throws Exception {
+        Employee e = newEmployee();
+        LeaveRequest l = request(e, LocalDate.now().minusDays(1), LocalDate.now().plusDays(2));
+        mvc.perform(post("/api/leave-requests/" + l.getId() + "/approve"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED"));
+        assertThat(employees.findById(e.getId()).orElseThrow().getStatus()).isEqualTo("ON_LEAVE");
+
