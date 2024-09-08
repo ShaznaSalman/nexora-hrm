@@ -95,3 +95,17 @@ class HrmWorkflowTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED"));
         assertThat(employees.findById(e.getId()).orElseThrow().getStatus()).isEqualTo("ON_LEAVE");
 
+        mvc.perform(post("/api/leave-requests/" + l.getId() + "/approve")).andExpect(status().isConflict());
+    }
+
+    @Test
+    @WithMockUser(roles = "MANAGER")
+    void overlappingApprovedLeaveIsRefused() throws Exception {
+        Employee e = newEmployee();
+        LeaveRequest a = request(e, LocalDate.of(2025, 3, 3), LocalDate.of(2025, 3, 7));
+        LeaveRequest b = request(e, LocalDate.of(2025, 3, 6), LocalDate.of(2025, 3, 12));
+        mvc.perform(post("/api/leave-requests/" + a.getId() + "/approve")).andExpect(status().isOk());
+        mvc.perform(post("/api/leave-requests/" + b.getId() + "/approve")).andExpect(status().isConflict());
+        assertThat(employees.findById(e.getId()).orElseThrow().getStatus()).isEqualTo("ACTIVE");
+    }
+
