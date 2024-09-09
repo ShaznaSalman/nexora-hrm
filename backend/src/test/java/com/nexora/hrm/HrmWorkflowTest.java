@@ -109,3 +109,23 @@ class HrmWorkflowTest {
         assertThat(employees.findById(e.getId()).orElseThrow().getStatus()).isEqualTo("ACTIVE");
     }
 
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void staffCannotApproveLeave() throws Exception {
+        LeaveRequest l = request(newEmployee(), LocalDate.of(2025, 4, 1), LocalDate.of(2025, 4, 2));
+        mvc.perform(post("/api/leave-requests/" + l.getId() + "/approve")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "MANAGER")
+    void payrollRunCreatesDraftsOnceWithEpfDeducted() throws Exception {
+        Employee e = newEmployee();
+        String period = "2031-0" + (1 + (int) (System.nanoTime() % 9));
+        mvc.perform(post("/api/payroll/generate").param("period", period)).andExpect(status().isOk());
+        Payroll p = payroll.findAll().stream()
+                .filter(x -> period.equals(x.getPeriod()) && e.getId().equals(x.getEmployeeId()))
+                .findFirst().orElseThrow();
+        assertThat(p.getDeductions()).isEqualTo(80.0);
+        assertThat(p.getNetPay()).isEqualTo(920.0);
+        assertThat(p.getStatus()).isEqualTo("DRAFT");
+
