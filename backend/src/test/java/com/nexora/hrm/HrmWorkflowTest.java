@@ -129,3 +129,12 @@ class HrmWorkflowTest {
         assertThat(p.getNetPay()).isEqualTo(920.0);
         assertThat(p.getStatus()).isEqualTo("DRAFT");
 
+        mvc.perform(post("/api/payroll/generate").param("period", period))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.created").value(0));
+        mvc.perform(post("/api/payroll/generate").param("period", "2024-13")).andExpect(status().isBadRequest());
+
+        byte[] pdf = mvc.perform(get("/api/payroll/" + p.getId() + "/payslip.pdf"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        assertThat(new String(pdf, 0, 4)).isEqualTo("%PDF");
+    }
+}
