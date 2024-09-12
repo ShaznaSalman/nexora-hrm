@@ -13,3 +13,20 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+/** Transactions, audit log, paging rules, attachments and password rules. */
+@SpringBootTest(properties = {"spring.profiles.active=dev", "app.firebase.credentials=", "app.files.local-dir=target/test-uploads"})
+@AutoConfigureMockMvc
+class PlatformFeaturesTest {
+    @Autowired
+    MockMvc mvc;
+    @Autowired
+    DataStore store;
+    final ObjectMapper json = new ObjectMapper();
+
