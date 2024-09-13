@@ -30,3 +30,15 @@ class PlatformFeaturesTest {
     DataStore store;
     final ObjectMapper json = new ObjectMapper();
 
+    // ---- transactions ----
+
+    @Test
+    void aFailedTransactionSavesNothing() {
+        assertThatThrownBy(() -> store.inTransaction(() -> {
+            store.save("txTest", "a", Map.of("v", 1));
+            assertThat(store.findById("txTest", "a")).isPresent(); // visible inside the transaction
+            throw new IllegalStateException("boom");
+        })).isInstanceOf(IllegalStateException.class);
+        assertThat(store.findById("txTest", "a")).isEmpty();
+    }
+
