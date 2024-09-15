@@ -89,3 +89,11 @@ class PlatformFeaturesTest {
         mvc.perform(put("/api/departments/" + id).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
                 .andExpect(status().isOk());
 
+        JsonNode log = json.readTree(mvc.perform(get("/api/audit-log").param("q", id))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode latest = log.get("content").get(0);
+        assertThat(latest.get("user").asText()).isEqualTo("alice");
+        assertThat(latest.get("action").asText()).isEqualTo("UPDATE");
+        assertThat(latest.get("summary").asText()).contains("name:").contains("(edited)");
+    }
+
