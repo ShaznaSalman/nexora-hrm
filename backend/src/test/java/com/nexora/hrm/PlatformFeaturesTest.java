@@ -42,3 +42,18 @@ class PlatformFeaturesTest {
         assertThat(store.findById("txTest", "a")).isEmpty();
     }
 
+    @Test
+    void nestedTransactionsCommitTogether() {
+        store.inTransaction(() -> {
+            store.save("txTest", "outer", Map.of("v", 1));
+            store.inTransaction(() -> {
+                store.save("txTest", "inner", Map.of("v", 2));
+                return null;
+            });
+            assertThat(store.findAll("txTest").stream().map(d -> d.get("id"))).contains("outer", "inner");
+            return null;
+        });
+        assertThat(store.findById("txTest", "inner")).isPresent();
+        assertThat(store.findById("txTest", "outer")).isPresent();
+    }
+
