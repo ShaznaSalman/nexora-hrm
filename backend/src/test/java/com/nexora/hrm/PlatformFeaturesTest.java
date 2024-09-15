@@ -57,3 +57,11 @@ class PlatformFeaturesTest {
         assertThat(store.findById("txTest", "outer")).isPresent();
     }
 
+    // ---- paging ----
+
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void sortingByAnUnknownFieldIsRejected() throws Exception {
+        mvc.perform(get("/api/departments").param("sort", "passwordHash")).andExpect(status().isBadRequest());
+    }
+
