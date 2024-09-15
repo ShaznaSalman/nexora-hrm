@@ -65,3 +65,27 @@ class PlatformFeaturesTest {
         mvc.perform(get("/api/departments").param("sort", "passwordHash")).andExpect(status().isBadRequest());
     }
 
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void defaultOrderIsNewestFirst() throws Exception {
+        JsonNode page = json.readTree(mvc.perform(get("/api/departments").param("size", "100"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode rows = page.get("content");
+        for (int i = 1; i < rows.size(); i++) {
+            assertThat(rows.get(i - 1).get("createdAt").asText()).isGreaterThanOrEqualTo(rows.get(i).get("createdAt").asText());
+        }
+    }
+
+    // ---- audit log ----
+
+    @Test
+    @WithMockUser(username = "alice", roles = "ADMIN")
+    void changesAreWrittenToTheAuditLogWithTheUser() throws Exception {
+        String id = firstRecordId();
+        String before = mvc.perform(get("/api/departments/" + id)).andReturn().getResponse().getContentAsString();
+        Map<?, ?> record = json.readValue(before, Map.class);
+        @SuppressWarnings("unchecked") Map<String, Object> body = (Map<String, Object>) record;
+        body.put("name", body.get("name") + " (edited)");
+        mvc.perform(put("/api/departments/" + id).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
+                .andExpect(status().isOk());
+
