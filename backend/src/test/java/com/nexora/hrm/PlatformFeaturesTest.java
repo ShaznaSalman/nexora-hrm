@@ -97,3 +97,21 @@ class PlatformFeaturesTest {
         assertThat(latest.get("summary").asText()).contains("name:").contains("(edited)");
     }
 
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void staffCannotReadTheAuditLogOrAlerts() throws Exception {
+        mvc.perform(get("/api/audit-log")).andExpect(status().isForbidden());
+        mvc.perform(get("/api/notifications")).andExpect(status().isForbidden());
+    }
+
+    // ---- attachments ----
+
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void filesCanBeAttachedListedAndDownloaded() throws Exception {
+        String id = firstRecordId();
+        MockMultipartFile file = new MockMultipartFile("file", "receipt.txt", "text/plain", "hello attachment".getBytes());
+        String created = mvc.perform(multipart("/api/attachments").file(file).param("collection", "departments").param("recordId", id))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String attachmentId = json.readTree(created).get("id").asText();
+
