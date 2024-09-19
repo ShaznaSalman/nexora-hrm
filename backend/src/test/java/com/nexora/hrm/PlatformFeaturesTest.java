@@ -124,3 +124,18 @@ class PlatformFeaturesTest {
         mvc.perform(delete("/api/attachments/" + attachmentId)).andExpect(status().isForbidden());
     }
 
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void unsafeFileTypesAndUnknownRecordsAreRejected() throws Exception {
+        MockMultipartFile exe = new MockMultipartFile("file", "tool.exe", "application/octet-stream", new byte[]{1, 2});
+        mvc.perform(multipart("/api/attachments").file(exe).param("collection", "departments").param("recordId", firstRecordId()))
+                .andExpect(status().isBadRequest());
+        MockMultipartFile txt = new MockMultipartFile("file", "a.txt", "text/plain", "x".getBytes());
+        mvc.perform(multipart("/api/attachments").file(txt).param("collection", "departments").param("recordId", "nope"))
+                .andExpect(status().isNotFound());
+        mvc.perform(multipart("/api/attachments").file(txt).param("collection", "users").param("recordId", "x"))
+                .andExpect(status().isBadRequest());
+    }
+
+    // ---- passwords ----
+
