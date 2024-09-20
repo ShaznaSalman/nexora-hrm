@@ -139,3 +139,16 @@ class PlatformFeaturesTest {
 
     // ---- passwords ----
 
+    @Test
+    void newUsersMustChangeTheirPasswordBeforeUsingTheApp() throws Exception {
+        String admin = token("admin", "admin123");
+        String username = "u" + System.nanoTime() % 100000;
+        mvc.perform(post("/api/users").header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("username", username, "fullName", "New Person", "role", "STAFF", "password", "temporary1"))))
+                .andExpect(status().isCreated());
+
+        JsonNode login = login(username, "temporary1");
+        assertThat(login.at("/user/mustChangePassword").asBoolean()).isTrue();
+        String first = login.get("token").asText();
+        mvc.perform(get("/api/dashboard").header("Authorization", "Bearer " + first)).andExpect(status().isForbidden());
+
