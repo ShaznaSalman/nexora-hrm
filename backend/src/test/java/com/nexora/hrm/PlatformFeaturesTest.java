@@ -152,3 +152,36 @@ class PlatformFeaturesTest {
         String first = login.get("token").asText();
         mvc.perform(get("/api/dashboard").header("Authorization", "Bearer " + first)).andExpect(status().isForbidden());
 
+        mvc.perform(post("/api/auth/password").header("Authorization", "Bearer " + first).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("currentPassword", "temporary1", "newPassword", "short"))))
+                .andExpect(status().isBadRequest());
+        String changed = mvc.perform(post("/api/auth/password").header("Authorization", "Bearer " + first).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("currentPassword", "temporary1", "newPassword", "my-own-password"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String fresh = json.readTree(changed).get("token").asText();
+        mvc.perform(get("/api/dashboard").header("Authorization", "Bearer " + fresh)).andExpect(status().isOk());
+    }
+
+    @Test
+    void repeatedWrongPasswordsLockTheAccount() throws Exception {
+        String admin = token("admin", "admin123");
+        String username = "lock" + System.nanoTime() % 100000;
+        mvc.perform(post("/api/users").header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("username", username, "fullName", "Lock Test", "role", "STAFF", "password", "right-password"))));
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("username", username, "password", "wrong")))).andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("username", username, "password", "right-password"))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Too many")));
+    }
+
+    @Test
+    void productionRefusesToStartWithoutASigningSecret() {
+        assertThatThrownBy(() -> new TokenService("", true, 12)).hasMessageContaining("AUTH_SECRET");
+        assertThatThrownBy(() -> new TokenService("too-short", true, 12)).hasMessageContaining("32");
+        assertThat(new TokenService("", false, 12).issue(new com.nexora.hrm.security.AuthUser("a", "A", "STAFF", false))).isNotBlank();
+    }
+
