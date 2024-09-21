@@ -185,3 +185,18 @@ class PlatformFeaturesTest {
         assertThat(new TokenService("", false, 12).issue(new com.nexora.hrm.security.AuthUser("a", "A", "STAFF", false))).isNotBlank();
     }
 
+    /** Read straight from the store: a token request here would replace the test's mock user. */
+    private String firstRecordId() {
+        return (String) store.query("departments", "createdAt", true, 0, 1).rows().get(0).get("id");
+    }
+
+    private JsonNode login(String username, String password) throws Exception {
+        return json.readTree(mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("username", username, "password", password))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+    }
+
+    private String token(String username, String password) throws Exception {
+        return login(username, password).get("token").asText();
+    }
+}
