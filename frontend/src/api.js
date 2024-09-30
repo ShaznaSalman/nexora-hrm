@@ -21,3 +21,30 @@ http.interceptors.response.use(
 export const setToken = t => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
 export const setUnauthorizedHandler = fn => { onUnauthorized = fn; };
 
+export const api = {
+  login: (username, password) => http.post('/auth/login', { username, password }).then(r => r.data),
+  changePassword: (currentPassword, newPassword) => http.post('/auth/password', { currentPassword, newPassword }).then(r => r.data),
+  attachments: (collection, recordId) => http.get('/attachments', { params: { collection, recordId } }).then(r => r.data),
+  uploadAttachment(collection, recordId, file) {
+    const form = new FormData();
+    form.append('collection', collection);
+    form.append('recordId', recordId);
+    form.append('file', file);
+    return http.post('/attachments', form).then(r => r.data);
+  },
+  removeAttachment: id => http.delete(`/attachments/${id}`),
+  dashboard: () => http.get('/dashboard').then(r => r.data),
+  list: (path, params = {}) => http.get(`/${path}`, { params }).then(r => r.data),
+  create: (path, body) => http.post(`/${path}`, body).then(r => r.data),
+  update: (path, id, body) => http.put(`/${path}/${id}`, body).then(r => r.data),
+  remove: (path, id) => http.delete(`/${path}/${id}`),
+  action: (url, params) => http.post(url, null, { params }).then(r => r.data),
+  async download(url, filename, params) {
+    const r = await http.get(url, { params, responseType: 'blob' });
+    const href = URL.createObjectURL(r.data);
+    const a = Object.assign(document.createElement('a'), { href, download: filename });
+    a.click();
+    URL.revokeObjectURL(href);
+  },
+};
+
