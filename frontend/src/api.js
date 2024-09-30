@@ -10,3 +10,14 @@ http.interceptors.request.use(cfg => {
   return cfg;
 });
 
+http.interceptors.response.use(
+  r => r,
+  err => {
+    if (err.response?.status === 401 && !err.config?.url?.endsWith('/auth/login')) onUnauthorized();
+    return Promise.reject(err);
+  }
+);
+
+export const setToken = t => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
+export const setUnauthorizedHandler = fn => { onUnauthorized = fn; };
+
