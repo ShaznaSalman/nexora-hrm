@@ -48,3 +48,19 @@ export const api = {
   },
 };
 
+const readText = blob => (typeof blob.text === 'function' ? blob.text() : new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(reader.error);
+  reader.readAsText(blob);
+}));
+
+export async function errorMessage(err) {
+  let data = err?.response?.data;
+  if (data instanceof Blob) {
+    try { data = JSON.parse(await readText(data)); } catch { data = null; }
+  }
+  if (err?.response?.status === 403) return data?.message || 'Your role is not allowed to do that.';
+  if (data?.errors) return Object.entries(data.errors).map(([f, m]) => `${f}: ${m}`).join(' · ');
+  return data?.message || err?.message || 'Request failed';
+}
