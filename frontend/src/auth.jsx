@@ -12,3 +12,20 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  useEffect(() => setUnauthorizedHandler(logout), [logout]);
+
+  function signIn({ token, user }) {
+    setToken(token);
+    localStorage.setItem('user', JSON.stringify(user));
+    setUser(user);
+  }
+
+  const login = async (username, password) => signIn(await api.login(username, password));
+  const changePassword = async (current, next) => signIn(await api.changePassword(current, next));
+
+  const can = roles => !roles || (user && roles.includes(user.role));
+
+  return <AuthContext.Provider value={{ user, login, logout, can, changePassword }}>{children}</AuthContext.Provider>;
+}
+
+export const useAuth = () => useContext(AuthContext);
