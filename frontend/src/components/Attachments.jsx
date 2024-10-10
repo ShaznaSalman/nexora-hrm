@@ -39,3 +39,39 @@ export default function Attachments({ collection, recordId }) {
     }
   }
 
+  async function remove(f) {
+    if (!window.confirm(`Remove ${f.fileName}?`)) return;
+    try {
+      await api.removeAttachment(f.id);
+      load();
+    } catch (err) {
+      setError(await errorMessage(err));
+    }
+  }
+
+  return (
+    <section className="attachments">
+      <div className="attachments-head">
+        <h3>Attachments</h3>
+        <button type="button" className="btn small" disabled={busy} onClick={() => input.current?.click()}>
+          {busy ? 'Uploading…' : '+ Attach file'}
+        </button>
+        <input ref={input} type="file" accept={ACCEPT} hidden onChange={upload} data-testid="attachment-input" />
+      </div>
+      {error && <div className="alert" role="alert">{error}</div>}
+      {files === null && <p className="muted">Loading…</p>}
+      {files?.length === 0 && <p className="muted">No files yet. PDF, images, Office documents, CSV or text, up to 10 MB.</p>}
+      <ul>
+        {files?.map(f => (
+          <li key={f.id}>
+            <button type="button" className="link" onClick={() => api.download(`/attachments/${f.id}/download`, f.fileName).catch(async e => setError(await errorMessage(e)))}>
+              {f.fileName}
+            </button>
+            <span className="muted">{formatBytes(f.size)} · {f.uploadedBy} · {new Date(f.createdAt).toLocaleDateString()}</span>
+            {can(['ADMIN']) && <button type="button" className="btn small danger" onClick={() => remove(f)}>Remove</button>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
