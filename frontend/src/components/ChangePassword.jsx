@@ -13,3 +13,18 @@ export default function ChangePassword({ forced = false, onClose }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  async function submit(e) {
+    e.preventDefault();
+    if (next.length < MIN) return setError(`The new password must be at least ${MIN} characters.`);
+    if (next !== confirm) return setError('The new passwords do not match.');
+    setBusy(true);
+    setError('');
+    try {
+      await changePassword(current, next);
+      onClose?.();
+    } catch (err) {
+      setError(await errorMessage(err));
+      setBusy(false);
+    }
+  }
+
