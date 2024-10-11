@@ -28,3 +28,24 @@ export default function ChangePassword({ forced = false, onClose }) {
     }
   }
 
+  const form = (
+    <form className={forced ? 'login-card' : 'modal narrow'} onSubmit={submit} onMouseDown={e => e.stopPropagation()}>
+      <h2>{forced ? 'Choose a new password' : 'Change password'}</h2>
+      {forced && <p className="muted">For security, please replace the password you were given before continuing.</p>}
+      {error && <div className="alert" role="alert">{error}</div>}
+      <label className="field">Current password<input type="password" autoComplete="current-password" value={current} onChange={e => setCurrent(e.target.value)} required /></label>
+      <label className="field">New password<input type="password" autoComplete="new-password" value={next} onChange={e => setNext(e.target.value)} required /></label>
+      <label className="field">Confirm new password<input type="password" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} required /></label>
+      <div className="modal-actions">
+        {forced
+          ? <button type="button" className="btn" onClick={logout}>Sign out</button>
+          : <button type="button" className="btn" onClick={onClose}>Cancel</button>}
+        <button className="btn primary" disabled={busy}>{busy ? 'Saving…' : 'Save password'}</button>
+      </div>
+    </form>
+  );
+
+  return forced
+    ? <div className="login-page">{form}</div>
+    : <div className="modal-backdrop" onMouseDown={onClose}>{form}</div>;
+}
