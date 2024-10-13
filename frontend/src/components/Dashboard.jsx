@@ -12,3 +12,14 @@ export default function Dashboard() {
     api.dashboard().then(setData).catch(async e => setError(await errorMessage(e)));
   }, []);
 
+  async function download(r) {
+    try {
+      await api.download(r.url, r.file);
+    } catch (e) {
+      setError(await errorMessage(e));
+    }
+  }
+
+  if (error) return <div className="alert">Could not load the dashboard: {error}. Is the backend running?</div>;
+  if (!data) return <p className="muted">Loading dashboard…</p>;
+
