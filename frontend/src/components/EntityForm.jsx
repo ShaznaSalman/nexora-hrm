@@ -38,3 +38,15 @@ export default function EntityForm({ entity, initial, onSave, onClose }) {
   const isNew = !initial.id;
   const set = (name, v) => setValues(s => ({ ...s, [name]: v }));
 
+  async function submit(e) {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      await onSave(toPayload(entity, values));
+    } catch (err) {
+      setError(await errorMessage(err));
+      setSaving(false);
+    }
+  }
+
