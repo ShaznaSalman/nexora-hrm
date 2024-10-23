@@ -50,3 +50,36 @@ export default function EntityForm({ entity, initial, onSave, onClose }) {
     }
   }
 
+  function input(f) {
+    const v = values[f.name] ?? '';
+    switch (f.type) {
+      case 'enum':
+        return <select value={v} onChange={e => set(f.name, e.target.value)}>{f.values.map(x => <option key={x} value={x}>{pretty(x)}</option>)}</select>;
+      case 'ref':
+        return (
+          <select value={v} required={f.required} onChange={e => set(f.name, e.target.value)}>
+            <option value="">{refOptions[f.name] ? '— Select —' : 'Loading…'}</option>
+            {(refOptions[f.name] || []).map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        );
+      case 'text':
+        return <textarea rows={3} value={v} onChange={e => set(f.name, e.target.value)} />;
+      case 'boolean':
+        return <input type="checkbox" checked={!!values[f.name]} onChange={e => set(f.name, e.target.checked)} />;
+      case 'password':
+        return <input type="password" autoComplete="new-password" minLength={6} required={isNew} placeholder={isNew ? '' : 'Leave blank to keep current'} value={v} onChange={e => set(f.name, e.target.value)} />;
+      default:
+        return (
+          <input
+            type={f.type === 'number' || f.type === 'int' ? 'number' : f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : 'text'}
+            step={f.type === 'number' ? '0.01' : f.type === 'int' ? '1' : undefined}
+            min={f.min} max={f.max}
+            required={f.required}
+            disabled={f.readOnly}
+            value={v}
+            onChange={e => set(f.name, e.target.value)}
+          />
+        );
+    }
+  }
+
