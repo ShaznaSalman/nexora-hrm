@@ -83,3 +83,25 @@ export default function EntityForm({ entity, initial, onSave, onClose }) {
     }
   }
 
+  return (
+    <div className="modal-backdrop" onMouseDown={onClose}>
+      <form className="modal" onSubmit={submit} onMouseDown={e => e.stopPropagation()}>
+        <h2>{isNew ? 'New' : 'Edit'} {entity.singular}</h2>
+        {error && <div className="alert">{error}</div>}
+        <div className="form-grid">
+          {entity.fields.map(f => (
+            <label key={f.name} className={f.type === 'text' ? 'wide' : f.type === 'boolean' ? 'check' : ''}>
+              <span>{f.label}{f.required && ' *'}{f.readOnly && ' (auto)'}</span>
+              {input(f)}
+            </label>
+          ))}
+        </div>
+        {!isNew && !entity.adminOnly && <Attachments collection={entity.key} recordId={initial.id} />}
+        <div className="modal-actions">
+          <button type="button" className="btn" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn primary" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+        </div>
+      </form>
+    </div>
+  );
+}
