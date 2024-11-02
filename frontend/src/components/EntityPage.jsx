@@ -40,3 +40,11 @@ export default function EntityPage({ entity }) {
     return () => clearTimeout(t);
   }, [load]);
 
+  useEffect(() => setPage(0), [query, size]);
+
+  function toggleSort(field) {
+    if (entity.noSort) return;
+    const key = sortKey(field);
+    setSort(s => (s.field === key ? { field: key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { field: key, dir: 'asc' }));
+  }
+
