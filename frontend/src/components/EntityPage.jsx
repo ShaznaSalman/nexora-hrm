@@ -48,3 +48,22 @@ export default function EntityPage({ entity }) {
     setSort(s => (s.field === key ? { field: key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { field: key, dir: 'asc' }));
   }
 
+  async function save(values) {
+    if (values.id) await api.update(entity.path, values.id, values);
+    else await api.create(entity.path, values);
+    setEditing(null);
+    setNotice(`${entity.singular} saved.`);
+    load();
+  }
+
+  async function remove(row) {
+    if (!window.confirm(`Delete this ${entity.singular.toLowerCase()}? This cannot be undone.`)) return;
+    try {
+      await api.remove(entity.path, row.id);
+      setNotice(`${entity.singular} deleted.`);
+      load();
+    } catch (e) {
+      fail(e);
+    }
+  }
+
