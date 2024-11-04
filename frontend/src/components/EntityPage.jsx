@@ -79,3 +79,16 @@ export default function EntityPage({ entity }) {
     }
   }
 
+  async function runPageAction(action) {
+    const value = action.param ? window.prompt(action.prompt) : null;
+    if (action.param && !value) return;
+    try {
+      const r = await api.action(`/${entity.path}/${action.path}`, action.param ? { [action.param]: value.trim() } : undefined);
+      setNotice(r?.message || `${action.label}: done.`);
+      setError('');
+      load();
+    } catch (e) {
+      fail(e);
+    }
+  }
+
