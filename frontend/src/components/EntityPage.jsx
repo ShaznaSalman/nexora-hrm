@@ -92,3 +92,16 @@ export default function EntityPage({ entity }) {
     }
   }
 
+  async function download(url, filename, params) {
+    try {
+      await api.download(url, filename, params);
+    } catch (e) {
+      fail(e);
+    }
+  }
+
+  const visibleActions = row => (entity.actions || []).filter(a =>
+    can(a.roles) && (!a.showWhen || a.showWhen.values.includes(row[a.showWhen.field])));
+  const from = data.totalElements === 0 ? 0 : page * size + 1;
+  const to = Math.min((page + 1) * size, data.totalElements);
+
