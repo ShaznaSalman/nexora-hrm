@@ -124,3 +124,49 @@ export default function EntityPage({ entity }) {
         </div>
       </header>
 
+      {error && <div className="alert" onClick={() => setError('')}>{error}</div>}
+      {notice && !error && <div className="notice" onClick={() => setNotice('')}>{notice}</div>}
+
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {columns.map(c => {
+                const active = sort.field === sortKey(c);
+                return (
+                  <th key={c.name} className={`${entity.noSort ? '' : 'sortable'} ${isNum(c) ? 'num' : ''}`} onClick={() => toggleSort(c)}>
+                    {c.label} <span className="sort-ind">{active ? (sort.dir === 'asc' ? '▲' : '▼') : ''}</span>
+                  </th>
+                );
+              })}
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {loading && data.content.length === 0 && <tr><td colSpan={columns.length + 1} className="muted">Loading…</td></tr>}
+            {!loading && data.content.length === 0 && <tr><td colSpan={columns.length + 1} className="muted">No records found.</td></tr>}
+            {data.content.map(row => (
+              <tr key={row.id} onDoubleClick={() => !readOnly && setEditing(row)}>
+                {columns.map(c => (
+                  <td key={c.name} className={isNum(c) ? 'num' : ''}>
+                    {c.type === 'enum' && row[c.name]
+                      ? <span className={`badge ${ENUM_TONES[c.values.indexOf(row[c.name]) % ENUM_TONES.length]}`}>{formatValue(c, row[c.name])}</span>
+                      : c.type === 'ref' ? (row[c.displayField] || '—') : formatValue(c, row[c.name])}
+                  </td>
+                ))}
+                <td className="row-actions">
+                  {visibleActions(row).map(a => (
+                    <button key={a.path} className="btn small accent" onClick={() => runAction(a, row)}>{a.label}</button>
+                  ))}
+                  {entity.pdf && (
+                    <button className="btn small" onClick={() => download(`/${entity.path}/${row.id}/${entity.pdf.path}`, `${row[entity.title] || entity.key}.pdf`)}>{entity.pdf.label}</button>
+                  )}
+                  {!readOnly && <button className="btn small" onClick={() => setEditing(row)}>Edit</button>}
+                  {canDelete && <button className="btn small danger" onClick={() => remove(row)}>Delete</button>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
