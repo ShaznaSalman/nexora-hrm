@@ -170,3 +170,22 @@ export default function EntityPage({ entity }) {
         </table>
       </div>
 
+      <div className="pager">
+        <span className="muted">{from}–{to} of {data.totalElements}</span>
+        <label className="muted">
+          Rows
+          <select value={size} onChange={e => setSize(Number(e.target.value))}>
+            {PAGE_SIZES.map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
+        <button className="btn small" disabled={page === 0} onClick={() => setPage(0)}>«</button>
+        <button className="btn small" disabled={page === 0} onClick={() => setPage(p => p - 1)}>‹ Prev</button>
+        <span>Page {data.totalPages === 0 ? 0 : page + 1} of {data.totalPages}</span>
+        <button className="btn small" disabled={page + 1 >= data.totalPages} onClick={() => setPage(p => p + 1)}>Next ›</button>
+        <button className="btn small" disabled={page + 1 >= data.totalPages} onClick={() => setPage(data.totalPages - 1)}>»</button>
+      </div>
+
+      {editing && <EntityForm entity={entity} initial={editing} onSave={save} onClose={() => setEditing(null)} />}
+    </>
+  );
+}
