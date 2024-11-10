@@ -12,3 +12,15 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await login(username, password);
+    } catch (err) {
+      setError(await errorMessage(err));
+      setBusy(false);
+    }
+  }
+
