@@ -24,3 +24,23 @@ export default function Login() {
     }
   }
 
+  return (
+    <div className="login-page">
+      <form className="login-card" onSubmit={submit}>
+        <div className="brand-mark big">{config.name.split(' ')[1]}</div>
+        <h1>{config.name}</h1>
+        <p className="muted">{config.title}</p>
+        {error && <div className="alert">{error}</div>}
+        <label className="field">Username<input autoFocus value={username} onChange={e => setUsername(e.target.value)} required /></label>
+        <label className="field">Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
+        <button className="btn primary block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        {import.meta.env.DEV && <div className="demo-accounts">
+          <span>Demo accounts:</span>
+          {DEMO.map(([u, p]) => (
+            <button type="button" key={u} className="link" onClick={() => { setUsername(u); setPassword(p); }}>{u}</button>
+          ))}
+        </div>}
+      </form>
+    </div>
+  );
+}
