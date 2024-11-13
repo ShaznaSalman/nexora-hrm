@@ -27,3 +27,14 @@ describe(`EntityPage (${entity.label})`, () => {
     expect(screen.getByText('1–1 of 1')).toBeInTheDocument();
   });
 
+  it('hides Delete from staff and shows it to admins', async () => {
+    const { unmount } = render(<EntityPage entity={entity} />);
+    await screen.findByText('Alpha row');
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+    unmount();
+
+    role.current = 'ADMIN';
+    render(<EntityPage entity={entity} />);
+    expect(await screen.findByRole('button', { name: 'Delete' })).toBeInTheDocument();
+  });
+
