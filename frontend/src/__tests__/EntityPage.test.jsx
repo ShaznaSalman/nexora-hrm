@@ -47,3 +47,20 @@ describe(`EntityPage (${entity.label})`, () => {
       expect.objectContaining({ sort: first.type === 'ref' ? first.displayField : first.name, dir: 'asc', page: 0 })));
   });
 
+  it('sends the search text to the API', async () => {
+    render(<EntityPage entity={entity} />);
+    await screen.findByText('Alpha row');
+    fireEvent.change(screen.getByPlaceholderText('Search…'), { target: { value: 'alp' } });
+    await waitFor(() => expect(api.list).toHaveBeenLastCalledWith(entity.path, expect.objectContaining({ q: 'alp' })));
+  });
+
+  it('shows the audit log read-only', async () => {
+    role.current = 'ADMIN';
+    api.list.mockResolvedValue({ content: [{ id: 'a1', user: 'alice', action: 'UPDATE', summary: 'status: A -> B' }], totalElements: 1, totalPages: 1 });
+    render(<EntityPage entity={auditEntity} />);
+    expect(await screen.findByText('alice')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /New/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+});
