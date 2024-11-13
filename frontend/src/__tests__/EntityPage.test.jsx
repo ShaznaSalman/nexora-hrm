@@ -38,3 +38,12 @@ describe(`EntityPage (${entity.label})`, () => {
     expect(await screen.findByRole('button', { name: 'Delete' })).toBeInTheDocument();
   });
 
+  it('asks the API for a sorted page when a column header is clicked', async () => {
+    render(<EntityPage entity={entity} />);
+    await screen.findByText('Alpha row');
+    const first = entity.fields.find(f => f.type !== 'text' && f.type !== 'password');
+    fireEvent.click(screen.getByRole('columnheader', { name: new RegExp(first.label) }));
+    await waitFor(() => expect(api.list).toHaveBeenLastCalledWith(entity.path,
+      expect.objectContaining({ sort: first.type === 'ref' ? first.displayField : first.name, dir: 'asc', page: 0 })));
+  });
+
