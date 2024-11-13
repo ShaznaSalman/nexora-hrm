@@ -23,3 +23,23 @@ describe('toPayload', () => {
   });
 });
 
+describe('EntityForm', () => {
+  it(`offers linked ${refField.label.toLowerCase()} records in a dropdown`, async () => {
+    const linked = Object.fromEntries(refField.refDisplay.map((k, i) => [k, `Linked${i}`]));
+    api.list.mockResolvedValue({ content: [{ id: 'x1', ...linked }] });
+    render(<EntityForm entity={withRef} initial={{}} onSave={vi.fn()} onClose={vi.fn()} />);
+    const label = refField.refDisplay.map((_, i) => `Linked${i}`).join(' ');
+    expect(await screen.findByRole('option', { name: label })).toHaveValue('x1');
+    expect(api.list).toHaveBeenCalledWith(refField.refPath, expect.objectContaining({ size: 1000 }));
+  });
+
+  it('shows attachments only for records that already exist', async () => {
+    api.list.mockResolvedValue({ content: [] });
+    const { unmount } = render(<EntityForm entity={withRef} initial={{}} onSave={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.queryByText('Attachments')).not.toBeInTheDocument();
+    unmount();
+    render(<EntityForm entity={withRef} initial={{ id: 'r1' }} onSave={vi.fn()} onClose={vi.fn()} />);
+    expect(await screen.findByText('Attachments')).toBeInTheDocument();
+    expect(api.attachments).toHaveBeenCalledWith(withRef.key, 'r1');
+  });
+});
