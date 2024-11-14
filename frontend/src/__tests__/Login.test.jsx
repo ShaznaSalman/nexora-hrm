@@ -7,3 +7,22 @@ const auth = { login: vi.fn(), changePassword: vi.fn(), logout: vi.fn() };
 vi.mock('../auth.jsx', () => ({ useAuth: () => auth }));
 vi.mock('../api.js', () => ({ errorMessage: vi.fn(async () => 'Invalid username or password') }));
 
+describe('Login', () => {
+  it('signs in with what the user typed', async () => {
+    auth.login.mockResolvedValue();
+    render(<Login />);
+    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'manager' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret-pass' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => expect(auth.login).toHaveBeenCalledWith('manager', 'secret-pass'));
+  });
+
+  it('shows the error when sign-in fails', async () => {
+    auth.login.mockRejectedValue(new Error('401'));
+    render(<Login />);
+    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'x' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'y' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('Invalid username or password')).toBeInTheDocument();
+  });
+
