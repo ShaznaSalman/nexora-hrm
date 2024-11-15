@@ -26,3 +26,18 @@ describe('Login', () => {
     expect(await screen.findByText('Invalid username or password')).toBeInTheDocument();
   });
 
+  it('offers the demo accounts in development builds', () => {
+    render(<Login />);
+    fireEvent.click(screen.getByRole('button', { name: 'staff' }));
+    expect(screen.getByLabelText('Username')).toHaveValue('staff');
+  });
+});
+
+describe('ChangePassword', () => {
+  const fill = (current, next, confirm) => {
+    fireEvent.change(screen.getByLabelText('Current password'), { target: { value: current } });
+    fireEvent.change(screen.getByLabelText('New password'), { target: { value: next } });
+    fireEvent.change(screen.getByLabelText('Confirm new password'), { target: { value: confirm } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
+  };
+
