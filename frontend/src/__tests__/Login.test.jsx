@@ -41,3 +41,19 @@ describe('ChangePassword', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
   };
 
+  it('checks length and matching before calling the server', () => {
+    render(<ChangePassword forced />);
+    fill('old-password', 'short', 'short');
+    expect(screen.getByRole('alert')).toHaveTextContent('at least 8');
+    fill('old-password', 'long-enough-1', 'long-enough-2');
+    expect(screen.getByRole('alert')).toHaveTextContent('do not match');
+    expect(auth.changePassword).not.toHaveBeenCalled();
+  });
+
+  it('saves a valid new password', async () => {
+    auth.changePassword.mockResolvedValue();
+    render(<ChangePassword forced />);
+    fill('old-password', 'brand-new-pass', 'brand-new-pass');
+    await waitFor(() => expect(auth.changePassword).toHaveBeenCalledWith('old-password', 'brand-new-pass'));
+  });
+});
