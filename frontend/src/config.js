@@ -529,3 +529,51 @@ const config = {
   ]
 };
 
+export const usersEntity = {
+  "key": "users",
+  "path": "users",
+  "label": "Users",
+  "group": "Administration",
+  "title": "username",
+  "singular": "User",
+  "adminOnly": true,
+  "actions": [],
+  "pageActions": [],
+  "pdf": null,
+  "fields": [
+    {
+      "name": "username",
+      "type": "string",
+      "label": "Username",
+      "required": true
+    },
+    {
+      "name": "fullName",
+      "type": "string",
+      "label": "Full Name",
+      "required": true
+    },
+    {
+      "name": "role",
+      "type": "enum",
+      "label": "Role",
+      "values": [
+        "STAFF",
+        "MANAGER",
+        "ADMIN"
+      ]
+    },
+    {
+      "name": "mustChangePassword",
+      "type": "boolean",
+      "label": "Must change password",
+      "readOnly": true
+    },
+    {
+      "name": "password",
+      "type": "password",
+      "label": "Password (user must change it at next sign-in)"
+    }
+  ]
+};
+
