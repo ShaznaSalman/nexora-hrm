@@ -577,3 +577,44 @@ export const usersEntity = {
   ]
 };
 
+export const auditEntity = {
+  "key": "auditLog",
+  "path": "audit-log",
+  "label": "Audit log",
+  "group": "Administration",
+  "title": "summary",
+  "singular": "Entry",
+  "readOnly": true,
+  "noSort": true,
+  "actions": [],
+  "pageActions": [],
+  "pdf": null,
+  "fields": [
+    {
+      "name": "createdAt",
+      "type": "datetime",
+      "label": "When"
+    },
+    {
+      "name": "user",
+      "type": "string",
+      "label": "User"
+    },
+    {
+      "name": "action",
+      "type": "string",
+      "label": "Action"
+    },
+    {
+      "name": "collection",
+      "type": "string",
+      "label": "Module"
+    },
+    {
+      "name": "summary",
+      "type": "text",
+      "label": "Change"
+    }
+  ]
+};
+
