@@ -618,3 +618,45 @@ export const auditEntity = {
   ]
 };
 
+export const notificationsEntity = {
+  "key": "notifications",
+  "path": "notifications",
+  "label": "Email alerts",
+  "group": "Administration",
+  "title": "subject",
+  "singular": "Alert",
+  "readOnly": true,
+  "noSort": true,
+  "actions": [],
+  "pageActions": [],
+  "pdf": null,
+  "fields": [
+    {
+      "name": "createdAt",
+      "type": "datetime",
+      "label": "When"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "label": "Type"
+    },
+    {
+      "name": "to",
+      "type": "string",
+      "label": "To"
+    },
+    {
+      "name": "subject",
+      "type": "string",
+      "label": "Subject"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "label": "Status"
+    }
+  ]
+};
+
+export default config;
