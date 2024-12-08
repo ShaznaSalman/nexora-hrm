@@ -121,3 +121,13 @@ th.sortable:hover { color: var(--ink); }
 .demo-accounts { display: flex; gap: .6rem; align-items: center; font-size: .8rem; color: var(--muted); flex-wrap: wrap; }
 .link { background: none; border: none; color: var(--accent); cursor: pointer; padding: 0; font: inherit; text-decoration: underline; }
 
+/* --- password, attachments --- */
+.field input { padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.modal.narrow { width: min(420px, 100%); display: flex; flex-direction: column; gap: .8rem; }
+.user-actions { display: flex; gap: .3rem; }
+.attachments { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: 1rem; }
+.attachments-head { display: flex; align-items: center; justify-content: space-between; }
+.attachments-head h3 { margin: 0; }
+.attachments ul { list-style: none; padding: 0; margin: .6rem 0 0; display: flex; flex-direction: column; gap: .4rem; }
+.attachments li { display: flex; align-items: center; gap: .7rem; font-size: .85rem; }
+.attachments li .muted { margin: 0; flex: 1; }
