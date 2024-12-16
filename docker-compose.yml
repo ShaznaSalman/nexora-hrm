@@ -1,0 +1,12 @@
+# Nexora HRM: docker compose up --build   (copy .env.example to .env first)
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      CORS_ORIGINS: http://localhost:${UI_PORT:-5175}
+    volumes:
+      - ./secrets:/secrets:ro
+      - uploads:/app/data
+
