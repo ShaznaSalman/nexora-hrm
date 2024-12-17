@@ -10,3 +10,13 @@ services:
       - ./secrets:/secrets:ro
       - uploads:/app/data
 
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${UI_PORT:-5175}:80"
+
+volumes:
+  uploads:
