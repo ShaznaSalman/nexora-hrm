@@ -9,3 +9,21 @@ A traditional three-tier HRM system.
 
 ## Modules
 
+| Group | Module | REST endpoint |
+|---|---|---|
+| People | Departments | `/api/departments` |
+| People | Employees | `/api/employees` |
+| Time | Attendance | `/api/attendance` |
+| Time | Leave Requests | `/api/leave-requests` |
+| Compensation | Payroll | `/api/payroll` |
+| Talent | Recruitment | `/api/job-postings` |
+| Talent | Performance | `/api/performance-reviews` |
+| Administration | Users (admin only) | `/api/users` |
+| — | Dashboard | `/api/dashboard` |
+
+Every module endpoint supports:
+
+- `GET ?q=&page=&size=&sort=&dir=`: search, sort and page
+- `GET /export.csv?q=`: CSV download
+- `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}`
+
