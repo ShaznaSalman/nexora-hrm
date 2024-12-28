@@ -38,3 +38,19 @@ Records link to each other by id (for example a sales order's `customerId`). The
 
 ## Reliability, audit and alerts
 
+- **Transactions:** a change, the business rules it triggers (for example stock movements) and its audit entry are saved together, or not at all. With Firestore this uses Firestore transactions, so Firestore retries if someone else changed the same records at the same moment. Workflow actions such as a payroll run are a single transaction too.
+- **Audit log:** every create, update, delete, upload and workflow action records who did it, when, and which fields changed (old -> new). Managers and admins see it under Administration -> Audit log.
+- **Email alerts:** leave approved or rejected (to the employee, copied to the team). Alerts are queued in the `notifications` collection together with the change, then emailed within 30 seconds. Configure SMTP with `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` and set `ALERT_EMAILS` (comma-separated). Without SMTP, alerts are written to the log and shown under Administration -> Email alerts.
+- **Attachments:** open any saved record to attach files (PDF, images, Office documents, CSV, text; 10 MB max). Files go to Firebase Storage when `FIREBASE_STORAGE_BUCKET` is set, otherwise to `FILES_DIR` on disk. Only admins can remove them.
+- **Paging:** without a search term, list pages are read with a Firestore query (`orderBy` + `offset` + `limit`, plus a `count()`), so only one page is transferred. Searching still filters in the API, because Firestore has no substring search. Sorting by a new field may need a Firestore index; the error message links to the console page that creates it.
+
+## Sign-in and roles
+
+Every API call except `POST /api/auth/login` needs `Authorization: Bearer <token>`. Tokens are HMAC-signed and last 12 hours. Users are stored in the `users` collection with BCrypt-hashed passwords.
+
+| Role | Can |
+|---|---|
+| STAFF | view, add and edit records; download CSV/PDF |
+| MANAGER | everything staff can, plus workflow actions (approvals, conversions, invoicing, payroll runs) and the audit log |
+| ADMIN | everything, plus deleting records and attachments, managing users, and viewing email alerts |
+
