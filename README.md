@@ -54,3 +54,18 @@ Every API call except `POST /api/auth/login` needs `Authorization: Bearer <token
 | MANAGER | everything staff can, plus workflow actions (approvals, conversions, invoicing, payroll runs) and the audit log |
 | ADMIN | everything, plus deleting records and attachments, managing users, and viewing email alerts |
 
+- **Development** (`mvnw spring-boot:run`, which uses the `dev` profile) creates demo accounts **admin / admin123**, **manager / manager123** and **staff / staff123**, plus demo data.
+- **Production** (the jar or Docker image without the dev profile) refuses to start without `AUTH_SECRET` (32+ characters). It creates no demo data and only one `admin` account. That account's password comes from `ADMIN_INITIAL_PASSWORD`, or is generated and printed once in the log, and it must be changed at first sign-in.
+- New users, and users whose password an admin resets, must choose their own password at next sign-in. Passwords need 8+ characters. Five wrong passwords in a row lock the username for 5 minutes. Everyone can change their password from the sidebar.
+
+## Run it
+
+**Backend** (needs JDK 17+; the Maven wrapper downloads Maven for you):
+
+```bash
+cd backend
+./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
+```
+
+The API starts on http://localhost:8083 and seeds demo data.
+
