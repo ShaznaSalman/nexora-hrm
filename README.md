@@ -69,3 +69,18 @@ cd backend
 
 The API starts on http://localhost:8083 and seeds demo data.
 
+**Frontend** (Node 18+):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5175 and sign in.
+
+**Tests**
+
+- Backend: `./mvnw test`. Covers sign-in, roles, password rules and lockout, transactions, the audit log, attachments, paging/sorting, link validation, CSV export, and this app's business rules, alerts and PDFs.
+- Frontend: `npm test` (Vitest + React Testing Library). Covers formatting, error messages, sign-in and password screens, the table (rows, role-based buttons, sorting, search) and the form (link dropdowns, attachments).
+
