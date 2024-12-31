@@ -99,3 +99,33 @@ $env:FIREBASE_CREDENTIALS = "C:\keys\hrm-service-account.json"
 
 Each module is its own Firestore collection (`departments`, `employees`, `attendance`, `leaveRequests`, `payroll`, `jobPostings`, `performanceReviews`, plus `users`).
 
+**Limits to know about:**
+- Searching reads the whole collection, because Firestore has no substring search. For very large collections, add a search service such as Algolia or Typesense.
+- Firestore `offset` paging still counts skipped documents as reads, so very deep pages cost more.
+- Rules that read a whole collection inside a transaction (for example the leave-overlap check) suit departmental data sizes.
+- Uploaded files are stored before their database record. If saving the record fails, the file is left behind (harmless, but not cleaned up).
+
+## Project layout
+
+```
+backend/src/main/java/com/nexora/hrm/
+  config/       Firebase, CORS, demo-data seeder
+  security/     token sign-in, roles, users, password rules
+  audit/        audit log
+  notify/       email alert outbox
+  files/        attachments (Firebase Storage or local disk)
+  controller/   REST controllers, workflow actions, PDFs, dashboard
+  service/      CRUD services, link checks, computed fields, BeforeSaveEvent
+  rules/        cross-module business rules (event listeners)
+  repository/   one repository per Firestore collection
+  model/        entities with validation
+  report/       PDF builder
+  data/         DataStore port: Firestore and in-memory adapters
+  exception/    error handling
+backend/src/test/java/...   integration tests
+frontend/src/
+  config.js     module and field definitions
+  auth.jsx      sign-in state
+  components/   Login, ChangePassword, Dashboard, EntityPage (table), EntityForm (modal), Attachments
+  __tests__/    Vitest tests
+```
