@@ -50,7 +50,7 @@ public class FirebaseConfig {
         FirebaseOptions.Builder options = FirebaseOptions.builder().setCredentials(credentials);
         if (projectId != null && !projectId.isBlank()) options.setProjectId(projectId);
         FirebaseApp app = FirebaseApp.getApps().isEmpty() ? FirebaseApp.initializeApp(options.build()) : FirebaseApp.getInstance();
-        log.info("Connected to Firebase project {}", app.getOptions().getProjectId());
+        log.info("Connected to Firebase project {}", FirestoreClient.getFirestore(app).getOptions().getProjectId());
         return new Firebase(Optional.of(app));
     }
 
