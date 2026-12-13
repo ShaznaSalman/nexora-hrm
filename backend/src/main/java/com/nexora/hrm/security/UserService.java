@@ -164,6 +164,14 @@ public class UserService {
         create(new UserRequest("admin", "System Administrator", "ADMIN", password), true);
     }
 
+    /** Signs in the shared "demo" manager account, creating it on first use. Only reachable when DEMO_LOGIN=true. */
+    public AuthUser demoAccount() {
+        return findByUsername("demo").map(UserService::toAuthUser).orElseGet(() -> {
+            create(new UserRequest("demo", "Demo Manager", "MANAGER", randomPassword()), false);
+            return findByUsername("demo").map(UserService::toAuthUser).orElseThrow();
+        });
+    }
+
     private void apply(Map<String, Object> doc, UserRequest req) {
         doc.put("username", normalize(req.getUsername()));
         doc.put("fullName", req.getFullName());

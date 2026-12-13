@@ -17,6 +17,7 @@ const config = {
       "actions": [],
       "pageActions": [],
       "pdf": null,
+      "board": null,
       "fields": [
         {
           "name": "name",
@@ -60,6 +61,7 @@ const config = {
       "actions": [],
       "pageActions": [],
       "pdf": null,
+      "board": null,
       "fields": [
         {
           "name": "employeeCode",
@@ -123,6 +125,13 @@ const config = {
           "readOnly": false
         },
         {
+          "name": "annualLeaveDays",
+          "type": "int",
+          "label": "Annual Leave Days (blank = 14)",
+          "required": false,
+          "readOnly": false
+        },
+        {
           "name": "status",
           "type": "enum",
           "label": "Status",
@@ -149,6 +158,7 @@ const config = {
       "actions": [],
       "pageActions": [],
       "pdf": null,
+      "board": null,
       "fields": [
         {
           "name": "employeeId",
@@ -241,6 +251,7 @@ const config = {
       ],
       "pageActions": [],
       "pdf": null,
+      "board": null,
       "fields": [
         {
           "name": "employeeId",
@@ -286,7 +297,7 @@ const config = {
         {
           "name": "days",
           "type": "int",
-          "label": "Days",
+          "label": "Working Days",
           "required": false,
           "readOnly": true
         },
@@ -337,6 +348,7 @@ const config = {
         "label": "Payslip",
         "path": "payslip.pdf"
       },
+      "board": null,
       "fields": [
         {
           "name": "employeeId",
@@ -412,6 +424,7 @@ const config = {
       "actions": [],
       "pageActions": [],
       "pdf": null,
+      "board": null,
       "fields": [
         {
           "name": "title",
@@ -480,6 +493,7 @@ const config = {
       "actions": [],
       "pageActions": [],
       "pdf": null,
+      "board": null,
       "fields": [
         {
           "name": "employeeId",

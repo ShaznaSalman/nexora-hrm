@@ -4,6 +4,7 @@ import config, { auditEntity, notificationsEntity, usersEntity } from './config.
 import { useAuth } from './auth.jsx';
 import Dashboard from './components/Dashboard.jsx';
 import EntityPage from './components/EntityPage.jsx';
+import Kanban from './components/Kanban.jsx';
 import ChangePassword from './components/ChangePassword.jsx';
 import Login from './components/Login.jsx';
 
@@ -63,6 +64,9 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           {config.entities.map(e => (
             <Route key={e.key} path={`/${e.path}`} element={<EntityPage key={e.key} entity={e} />} />
+          ))}
+          {config.entities.filter(e => e.board).map(e => (
+            <Route key={`${e.key}-board`} path={`/${e.path}/board`} element={<Kanban entity={e} />} />
           ))}
           {isAdmin && <Route path="/users" element={<EntityPage key="users" entity={usersEntity} />} />}
           {canAudit && <Route path="/audit-log" element={<EntityPage key="audit" entity={auditEntity} />} />}

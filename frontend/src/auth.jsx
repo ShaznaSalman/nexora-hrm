@@ -21,11 +21,12 @@ export function AuthProvider({ children }) {
   }
 
   const login = async (username, password) => signIn(await api.login(username, password));
+  const loginDemo = async () => signIn(await api.demoLogin());
   const changePassword = async (current, next) => signIn(await api.changePassword(current, next));
 
   const can = roles => !roles || (user && roles.includes(user.role));
 
-  return <AuthContext.Provider value={{ user, login, logout, can, changePassword }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, login, loginDemo, logout, can, changePassword }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import config from '../config.js';
 import { api, errorMessage } from '../api.js';
 import { formatTotal, pretty } from '../format.js';
+import Chart from './Charts.jsx';
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
@@ -47,6 +48,10 @@ export default function Dashboard() {
             </Link>
           );
         })}
+      </section>
+
+      <section className="breakdowns charts">
+        {(data.charts || []).map(c => <Chart key={c.title} chart={c} />)}
       </section>
 
       <section className="breakdowns">

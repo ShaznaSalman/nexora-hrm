@@ -190,6 +190,21 @@ public abstract class AbstractCrudService<T extends BaseEntity> {
         }
     }
 
+    /** Monday-to-Friday days from start to end inclusive (public holidays are not excluded). */
+    public static Integer workingDays(String start, String end) {
+        try {
+            LocalDate s = LocalDate.parse(start), e = LocalDate.parse(end);
+            if (e.isBefore(s)) return null;
+            int n = 0;
+            for (LocalDate d = s; !d.isAfter(e); d = d.plusDays(1)) {
+                if (d.getDayOfWeek().getValue() < 6) n++;
+            }
+            return n;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
     private static String csv(Object v) {
         if (v == null) return "";
         String s = String.valueOf(v);

@@ -3,9 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import Login from '../components/Login.jsx';
 import ChangePassword from '../components/ChangePassword.jsx';
 
-const auth = { login: vi.fn(), changePassword: vi.fn(), logout: vi.fn() };
+const auth = { login: vi.fn(), loginDemo: vi.fn(), changePassword: vi.fn(), logout: vi.fn() };
+const demo = { enabled: false };
 vi.mock('../auth.jsx', () => ({ useAuth: () => auth }));
-vi.mock('../api.js', () => ({ errorMessage: vi.fn(async () => 'Invalid username or password') }));
+vi.mock('../api.js', () => ({
+  errorMessage: vi.fn(async () => 'Invalid username or password'),
+  api: { authConfig: vi.fn(() => Promise.resolve({ demoLogin: demo.enabled })) },
+}));
 
 describe('Login', () => {
   it('signs in with what the user typed', async () => {
@@ -24,6 +28,19 @@ describe('Login', () => {
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'y' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Invalid username or password')).toBeInTheDocument();
+  });
+
+  it('shows the one-click demo button only when the server enables it', async () => {
+    demo.enabled = false;
+    const { unmount } = render(<Login />);
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Try the demo/ })).not.toBeInTheDocument());
+    unmount();
+
+    demo.enabled = true;
+    auth.loginDemo.mockResolvedValue();
+    render(<Login />);
+    fireEvent.click(await screen.findByRole('button', { name: /Try the demo/ }));
+    await waitFor(() => expect(auth.loginDemo).toHaveBeenCalled());
   });
 
   it('offers the demo accounts in development builds', () => {

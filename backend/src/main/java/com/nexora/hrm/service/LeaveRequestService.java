@@ -21,6 +21,6 @@ public class LeaveRequestService extends AbstractCrudService<LeaveRequest> {
 
     @Override
     protected void beforeSave(LeaveRequest e) {
-        e.setDays(daysBetween(e.getStartDate(), e.getEndDate()));
+        e.setDays(workingDays(e.getStartDate(), e.getEndDate()));
     }
 }

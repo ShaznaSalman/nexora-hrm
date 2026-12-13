@@ -33,6 +33,9 @@ public class Employee extends BaseEntity {
     @PositiveOrZero
     private Double salary;
 
+    @PositiveOrZero
+    private Integer annualLeaveDays;
+
     @Pattern(regexp = "ACTIVE|ON_LEAVE|PROBATION|TERMINATED")
     private String status;
 }

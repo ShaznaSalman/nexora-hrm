@@ -1,6 +1,15 @@
 # Nexora HRM: Human Resource Management
 
+[![CI](https://github.com/ShaznaSalman/nexora-hrm/actions/workflows/ci.yml/badge.svg)](https://github.com/ShaznaSalman/nexora-hrm/actions/workflows/ci.yml)
+
 A traditional three-tier HRM system.
+
+![sign in](docs/screenshots/01-sign-in.png)
+![dashboard](docs/screenshots/02-dashboard.png)
+![leave requests](docs/screenshots/03-leave-requests.png)
+![payroll](docs/screenshots/04-payroll.png)
+![employees](docs/screenshots/05-employees.png)
+![audit log](docs/screenshots/06-audit-log.png)
 
 - **Backend:** Java 17, Spring Boot 3.2 (controller → service → repository → data store), Spring Security, Bean Validation, Spring Mail, Lombok, OpenPDF
 - **Database:** Firebase Cloud Firestore via the Firebase Admin SDK (falls back to an in-memory store when no credentials are set)
@@ -31,10 +40,19 @@ Records link to each other by id (for example a sales order's `customerId`). The
 
 ## Business rules
 
-- Managers **approve or reject** leave. Overlapping approved leave for the same person is refused, and the end date must not be before the start.
+- Managers **approve or reject** leave. Overlapping approved leave for the same person is refused, and the end date must not be before the start. Leave is counted in **working days** (Monday to Friday).
+- **Annual leave balance:** approved annual leave in a calendar year can't exceed the employee's entitlement (default 14 days, editable per employee).
 - While approved leave covers today the employee shows as **On leave**. They go back to Active afterwards (checked on approval, at start-up and nightly).
 - **Run payroll** creates draft payroll lines for a month for everyone who isn't terminated: basic = salary, deductions = 8% EPF, net pay calculated. It is safe to run twice.
 - **Payslips** download as PDF.
+
+## Dashboard
+
+Summary cards for every module, plus charts: headcount by department, payroll cost by month, leave by type, open positions by status. The numbers are calculated by the API (`GET /api/dashboard`).
+
+## Public demo
+
+Set `DEMO_LOGIN=true` on the API to add a **Try the demo** button to the sign-in page. It signs visitors in as a shared `demo` manager (can use every workflow, cannot delete records or manage users). Leave it off for anything private.
 
 ## Reliability, audit and alerts
 

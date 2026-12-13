@@ -1,16 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import config from '../config.js';
-import { errorMessage } from '../api.js';
+import { api, errorMessage } from '../api.js';
 import { useAuth } from '../auth.jsx';
 
 const DEMO = [['admin', 'admin123'], ['manager', 'manager123'], ['staff', 'staff123']];
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, loginDemo } = useAuth();
+  const [demoEnabled, setDemoEnabled] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.authConfig().then(c => setDemoEnabled(!!c?.demoLogin)).catch(() => {});
+  }, []);
+
+  async function tryDemo() {
+    setBusy(true);
+    setError('');
+    try {
+      await loginDemo();
+    } catch (err) {
+      setError(await errorMessage(err));
+      setBusy(false);
+    }
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -34,6 +50,11 @@ export default function Login() {
         <label className="field">Username<input autoFocus value={username} onChange={e => setUsername(e.target.value)} required /></label>
         <label className="field">Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
         <button className="btn primary block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        {demoEnabled && (
+          <button type="button" className="btn block demo-btn" disabled={busy} onClick={tryDemo}>
+            ▶ Try the demo <small>(signs in as a manager, no password)</small>
+          </button>
+        )}
         {import.meta.env.DEV && <div className="demo-accounts">
           <span>Demo accounts:</span>
           {DEMO.map(([u, p]) => (

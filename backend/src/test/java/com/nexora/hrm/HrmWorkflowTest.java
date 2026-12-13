@@ -80,6 +80,28 @@ class HrmWorkflowTest {
     }
 
     @Test
+    void leaveDaysSkipWeekends() {
+        LeaveRequest l = request(newEmployee(), LocalDate.of(2025, 1, 3), LocalDate.of(2025, 1, 6)); // Fri to Mon
+        assertThat(l.getDays()).isEqualTo(2);
+    }
+
+    @Test
+    @WithMockUser(roles = "MANAGER")
+    void annualLeaveCannotExceedTheEntitlement() throws Exception {
+        Employee e = newEmployee();
+        e.setAnnualLeaveDays(3);
+        employeeService.update(e.getId(), e);
+        LeaveRequest five = request(e, LocalDate.of(2025, 6, 2), LocalDate.of(2025, 6, 6));
+        mvc.perform(post("/api/leave-requests/" + five.getId() + "/approve"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Only 3")));
+        LeaveRequest three = request(e, LocalDate.of(2025, 6, 9), LocalDate.of(2025, 6, 11));
+        mvc.perform(post("/api/leave-requests/" + three.getId() + "/approve")).andExpect(status().isOk());
+        LeaveRequest one = request(e, LocalDate.of(2025, 7, 7), LocalDate.of(2025, 7, 7));
+        mvc.perform(post("/api/leave-requests/" + one.getId() + "/approve"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Only 0")));
+    }
+
+    @Test
     void endBeforeStartIsRejected() {
         Employee e = newEmployee();
         assertThatThrownBy(() -> request(e, LocalDate.of(2025, 2, 10), LocalDate.of(2025, 2, 1)))

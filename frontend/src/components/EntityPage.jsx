@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, errorMessage } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { formatValue } from '../format.js';
+import { Link } from 'react-router-dom';
 import EntityForm from './EntityForm.jsx';
 
 const ENUM_TONES = ['tone-a', 'tone-b', 'tone-c', 'tone-d', 'tone-e', 'tone-f'];
@@ -114,6 +115,7 @@ export default function EntityPage({ entity }) {
         </div>
         <div className="actions">
           <input className="search" placeholder="Search…" value={query} onChange={e => setQuery(e.target.value)} />
+          {entity.board && <Link className="btn" to={`/${entity.path}/board`}>▦ Board</Link>}
           {(entity.pageActions || []).filter(a => can(a.roles)).map(a => (
             <button key={a.path} className="btn" onClick={() => runPageAction(a)}>{a.label}</button>
           ))}

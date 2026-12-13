@@ -185,6 +185,34 @@ class PlatformFeaturesTest {
         assertThat(new TokenService("", false, 12).issue(new com.nexora.hrm.security.AuthUser("a", "A", "STAFF", false))).isNotBlank();
     }
 
+    // ---- demo login and dashboard charts ----
+
+    @Test
+    void demoLoginSignsInAsAManagerWhenEnabled() throws Exception {
+        mvc.perform(get("/api/auth/config")).andExpect(status().isOk()).andExpect(jsonPath("$.demoLogin").value(true));
+        JsonNode login = json.readTree(mvc.perform(post("/api/auth/demo")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(login.at("/user/username").asText()).isEqualTo("demo");
+        assertThat(login.at("/user/role").asText()).isEqualTo("MANAGER");
+        assertThat(login.at("/user/mustChangePassword").asBoolean()).isFalse();
+        mvc.perform(get("/api/dashboard").header("Authorization", "Bearer " + login.get("token").asText())).andExpect(status().isOk());
+        mvc.perform(get("/api/users").header("Authorization", "Bearer " + login.get("token").asText())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "STAFF")
+    void dashboardIncludesChartsWithData() throws Exception {
+        JsonNode body = json.readTree(mvc.perform(get("/api/dashboard")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        assertThat(body.get("charts").size()).isGreaterThanOrEqualTo(3);
+        for (JsonNode chart : body.get("charts")) {
+            assertThat(chart.get("title").asText()).isNotBlank();
+            assertThat(chart.get("type").asText()).isIn("bars", "columns", "donut");
+            assertThat(chart.get("data").isArray()).isTrue();
+            chart.get("data").forEach(d -> assertThat(d.get("value").asDouble()).isGreaterThanOrEqualTo(0));
+        }
+    }
+
     /** Read straight from the store: a token request here would replace the test's mock user. */
     private String firstRecordId() {
         return (String) store.query("departments", "createdAt", true, 0, 1).rows().get(0).get("id");

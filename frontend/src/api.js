@@ -23,6 +23,8 @@ export const setUnauthorizedHandler = fn => { onUnauthorized = fn; };
 
 export const api = {
   login: (username, password) => http.post('/auth/login', { username, password }).then(r => r.data),
+  authConfig: () => http.get('/auth/config').then(r => r.data),
+  demoLogin: () => http.post('/auth/demo').then(r => r.data),
   changePassword: (currentPassword, newPassword) => http.post('/auth/password', { currentPassword, newPassword }).then(r => r.data),
   attachments: (collection, recordId) => http.get('/attachments', { params: { collection, recordId } }).then(r => r.data),
   uploadAttachment(collection, recordId, file) {
